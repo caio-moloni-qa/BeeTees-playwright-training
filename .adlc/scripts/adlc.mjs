@@ -49,7 +49,9 @@ const STEPS = [
 // ───────────────────────── helpers ─────────────────────────
 const p = (...xs) => path.join(ADLC, ...xs);
 const has = (slug, f) => existsSync(p(slug, f));
-const sha = (file) => createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 16);
+// Hash normalised content, so CRLF (Windows checkout) vs LF (CI) doesn't make an approval stale.
+const sha = (file) =>
+  createHash("sha256").update(readFileSync(file, "utf8").replace(/\r\n/g, "\n")).digest("hex").slice(0, 16);
 const die = (msg, code = 1) => {
   console.error(msg);
   process.exit(code);
