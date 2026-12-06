@@ -192,7 +192,23 @@
     "promoExpired": "This code has expired.",
     "promoBelowMinimum": "This code needs an order of at least {min}.",
     "promoUnavailable": "We could not check this code. Try again.",
-    "checkoutDiscount": "Discount"
+    "checkoutDiscount": "Discount",
+    "authForgotLink": "Forgot your password?",
+    "forgotTitle": "Reset your password",
+    "forgotSubtitle": "Enter your account email and we will send you a reset link.",
+    "forgotSubmit": "Send reset link",
+    "forgotSent": "If an account exists for that email, a reset link has been sent.",
+    "forgotHaveToken": "I have a reset token",
+    "forgotDevOutbox": "Development only: open the dev outbox",
+    "resetTitle": "Choose a new password",
+    "resetToken": "Reset token",
+    "resetNewPassword": "New password",
+    "resetConfirmPassword": "Confirm new password",
+    "resetSubmit": "Set new password",
+    "resetSuccess": "Your password was changed. Sign in with the new one.",
+    "resetTokenRequired": "Paste the reset token from your email.",
+    "resetPasswordsDontMatch": "The passwords don’t match.",
+    "resetBackToLogin": "Back to sign in"
   },
   "pt-BR": {
     "categoryAll": "Tudo",
@@ -387,6 +403,22 @@
     "promoExpired": "Este cupom expirou.",
     "promoBelowMinimum": "Este cupom exige um pedido mínimo de {min}.",
     "promoUnavailable": "Não foi possível validar o cupom. Tente de novo.",
-    "checkoutDiscount": "Desconto"
+    "checkoutDiscount": "Desconto",
+    "authForgotLink": "Esqueceu a senha?",
+    "forgotTitle": "Redefinir sua senha",
+    "forgotSubtitle": "Informe o e-mail da sua conta e enviaremos um link de redefinição.",
+    "forgotSubmit": "Enviar link de redefinição",
+    "forgotSent": "Se existir uma conta com esse e-mail, enviamos um link de redefinição.",
+    "forgotHaveToken": "Já tenho um token",
+    "forgotDevOutbox": "Só em desenvolvimento: abrir a caixa de saída",
+    "resetTitle": "Escolha uma nova senha",
+    "resetToken": "Token de redefinição",
+    "resetNewPassword": "Nova senha",
+    "resetConfirmPassword": "Confirme a nova senha",
+    "resetSubmit": "Salvar nova senha",
+    "resetSuccess": "Sua senha foi alterada. Entre com a nova senha.",
+    "resetTokenRequired": "Cole o token de redefinição do seu e-mail.",
+    "resetPasswordsDontMatch": "As senhas não coincidem.",
+    "resetBackToLogin": "Voltar para o login"
   }
 }

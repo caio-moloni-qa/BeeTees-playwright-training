@@ -97,6 +97,41 @@ export async function fetchPreviousOrders(): Promise<PreviousOrder[]> {
   return data.orders;
 }
 
+/** ADLC password-reset. The response is the same whether or not the email has an account. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const res = await fetch("/api/auth/forgot-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) {
+    throw await readError(res, "Unable to request a reset");
+  }
+}
+
+export async function resetPassword(token: string, newPassword: string): Promise<void> {
+  const res = await fetch("/api/auth/reset-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ token, newPassword }),
+  });
+  if (!res.ok) {
+    throw await readError(res, "Unable to reset password");
+  }
+}
+
+/** True only when the server runs with ADLC_DEV_ROUTES=1 (the route 404s otherwise). */
+export async function devOutboxAvailable(): Promise<boolean> {
+  try {
+    const res = await fetch("/api/dev/outbox?email=", { credentials: "include" });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export type PromoErrorKey = "promoInvalid" | "promoExpired" | "promoBelowMinimum";
 export type PromoValidation =
   | { ok: true; code: string; discountUsd: number; subtotalUsd: number }

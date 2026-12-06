@@ -47,6 +47,7 @@ Optional env vars:
 | `PORT` | `3001` | Express API port |
 | `DATABASE_URL` | local Docker DB | PostgreSQL connection |
 | `NOMINATIM_USER_AGENT` | training UA | OpenStreetMap request identity |
+| `ADLC_DEV_ROUTES` | unset | `1` enables `/api/dev/*`: the password-reset **dev outbox** (`GET /api/dev/outbox?email=`) that stands in for email, and a route that expires reset tokens for tests. The password-reset tests need it (`ADLC_DEV_ROUTES=1 npm run dev:all`). **Never set it in production.** |
 
 ## Scripts
 
@@ -277,6 +278,8 @@ Specs:
 | `navigation.spec.ts` | Routing and navigation |
 | `dynamic-translation.spec.ts` | EN/PT locale behavior |
 | `hunger-meter.spec.ts` | Hunger meter levels, calorie-quartile picks, add to cart (ADLC: `.adlc/hunger-meter/`) |
+| `promo-codes.spec.ts`, `api/promo-codes.*.spec.ts` | Checkout promo codes; server-side pricing (ADLC: `.adlc/promo-codes/`) |
+| `password-reset.spec.ts`, `api/password-reset.api.spec.ts` | Forgot/reset password, token rules, sign-out everywhere; needs `ADLC_DEV_ROUTES=1` (ADLC: `.adlc/password-reset/`) |
 
 Playwright config:
 
