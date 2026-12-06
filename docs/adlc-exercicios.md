@@ -16,6 +16,7 @@ caminho prático.
 | [#15](https://github.com/caio-moloni-qa/BeeTees-playwright-training/issues/15) | `favorites`, favoritos do cliente | Iniciante+ | Dado por usuário e autorização (AC-6). Na etapa 4, uma receita com **escritas** aprovadas uma a uma |
 | [#16](https://github.com/caio-moloni-qa/BeeTees-playwright-training/issues/16) | `store-hours`, horário de funcionamento | Intermediário | Testes que dependem de **tempo** e de **fuso**: controlar o relógio no navegador e no servidor |
 | [#17](https://github.com/caio-moloni-qa/BeeTees-playwright-training/issues/17) | `session-fixation`, nova sessão a cada login | Avançado · segurança | Uma correção de segurança: threat model é o centro do plano, e os cenários são quase todos `@api` |
+| [#19](https://github.com/caio-moloni-qa/BeeTees-playwright-training/issues/19) | `offline-geocoding`, geocodificação offline no CI | Avançado · infraestrutura | Tirar uma dependência externa do CI: respostas gravadas, uma trava contra produção no threat model, e um workflow novo de checagem de contrato |
 
 **Exemplos resolvidos para comparar** (não copie, compare depois de tentar):
 
