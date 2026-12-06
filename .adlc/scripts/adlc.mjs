@@ -14,9 +14,10 @@
  *   node .adlc/scripts/adlc.mjs revoke <slug> <gate>       HUMAN ONLY
  *   node .adlc/scripts/adlc.mjs check [slug|--all]         suite lint + traceability
  *   node .adlc/scripts/adlc.mjs replay [slug|--all]        replay recipes → fixture store
+ *   node .adlc/scripts/adlc.mjs release <env> <ver> <sha>  stage 9: point an environment at a published build
  */
 import { createHash } from "node:crypto";
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -383,13 +384,44 @@ switch (cmd) {
       for (const e of lint.errors) console.log(`  ✗ ${e}`);
       if (lint.errors.length || (enforce && trace.errors.length)) failed = true;
     }
-    process.exit(failed ? 1 : 0);
+    process.exitCode = failed ? 1 : 0;
+    break;
   }
   case "replay": {
     const list = !a1 || a1 === "--all" ? slugs() : [a1];
     let allOk = true;
     for (const s of list) allOk = (await replay(s)) && allOk;
-    process.exit(allOk ? 0 : 1);
+    process.exitCode = allOk ? 0 : 1; // exitCode, not exit(): lets open fetch sockets close (Windows libuv assert)
+    break;
+  }
+  case "release": {
+    // Stage 9: drafts the release change. A human approves it as a PR review, like any change.
+    const [env, version, commit] = process.argv.slice(3);
+    if (!env || !/^\d+\.\d+\.\d+$/.test(version ?? "") || !commit)
+      die("Usage: release <env> <version> <commit>   e.g. release stg 0.0.42 1a2b3c4");
+    // execFileSync, no shell: cmd.exe would eat the ^ in rev^{commit} on Windows.
+    const git = (args) =>
+      execFileSync("git", args.split(" "), { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] }).toString().trim();
+    let sha;
+    try {
+      sha = git(`rev-parse --verify ${commit}^{commit}`);
+    } catch {
+      die(`Commit ${commit} not found locally. Run: git fetch origin master`);
+    }
+    try {
+      git(`merge-base --is-ancestor ${sha} origin/master`);
+    } catch {
+      die(`${sha.slice(0, 7)} is not on origin/master. Only merged, published builds can be released.`);
+    }
+    const file = path.join(ROOT, "environments", env, "release.json");
+    const prev = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify({ env, version, commit: sha }, null, 2) + "\n");
+    const range = prev.commit ? `${prev.commit}..${sha}` : sha;
+    const changes = git(`log --first-parent --format=%h%x20%s ${range}`).split("\n").filter(Boolean);
+    console.log(`environments/${env}/release.json: ${prev.version ?? "(none)"} → ${version}`);
+    console.log(`\nPR body — what this release brings:\n${changes.map((c) => `- ${c}`).join("\n")}`);
+    break;
   }
   default:
     console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0]);

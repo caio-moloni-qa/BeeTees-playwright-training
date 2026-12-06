@@ -18,10 +18,15 @@ each time it runs.
 | 6 | Code | `/adlc-implement` (test-first slices) and `/adlc-review` | Developer: `approve <slug> code` | Commits per slice, local review results |
 | 7 | Pull request | `pr-validation.yml`: gates, build, check, replay, Playwright | Human reviewer on GitHub | Merged change on `master` |
 | 8 | Build & publish | `pr-validation.yml` → `publish` on merge | automatic | `beetee-app-<ver>` and `beetee-acceptance-tests-<ver>`, same version |
+| 9 | Release | `npm run adlc -- release stg <ver> <sha>` in a PR | Human reviewer on GitHub | `environments/stg/release.json` pointing at a published build |
+| 10 | Verify | `verify-stg.yml`: on the release merge, 2x/day (08h/18h BRT), on demand | SDET reads the results | Job summary by priority and intent, plus the report artifact |
 
-Stages 9–10 of the reference flow (release overlays, scheduled verification against a
-deployed environment, reporting to a test-management tool) aren't built here. This repo has
-no deployed environment yet.
+**"STG" is ephemeral.** There's no hosted environment: `verify-stg.yml` checks out the commit
+pinned in `environments/stg/release.json`, starts it with its own Postgres, and runs *that
+commit's* acceptance tests against it. The tests always match the released code. The
+`publish` job's summary prints the exact `release` command for each build.
+`release` refuses commits that aren't on `origin/master`, and prints the PR body (what the
+release brings since the previous one).
 
 ## Running it
 
@@ -32,6 +37,8 @@ npm run adlc:check                      # suite lint + suite↔test traceability
 npm run adlc:replay                     # replay recipes → fixture store (needs the API up)
 npm run adlc -- approve <slug> <gate>   # HUMANS ONLY, in your own terminal
 npm run adlc -- revoke  <slug> <gate>
+npm run adlc -- release stg <ver> <sha> # stage 9: draft a release PR
+npm run test:unit                       # Vitest: developer-plan DT-xx unit tests
 ```
 
 Gates: `intent`, `plan`, `suite`, `tests`, `code`. Approve the one `status` shows as **NEXT**.
