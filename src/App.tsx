@@ -15,6 +15,8 @@ import { LocationDrawer } from "./components/Location/LocationDrawer";
 import { ItemCustomizerDialog } from "./components/Menu/ItemCustomizerDialog";
 import { MenuPage } from "./components/Menu/MenuPage";
 import { LoginPage } from "./components/Auth/LoginPage";
+import { ForgotPasswordPage } from "./components/Auth/ForgotPasswordPage";
+import { ResetPasswordPage } from "./components/Auth/ResetPasswordPage";
 import { SignupPage } from "./components/Auth/SignupPage";
 import { ProfilePage } from "./components/Profile/ProfilePage";
 import { PageSpinner } from "./components/feedback/PageSpinner";
@@ -96,6 +98,8 @@ export function App() {
       {view === "checkout" && <CheckoutPage />}
       {view === "confirmation" && <ConfirmationPage />}
       {view === "login" && <LoginPage />}
+      {view === "forgot-password" && <ForgotPasswordPage />}
+      {view === "reset-password" && <ResetPasswordPage />}
       {view === "signup" && <SignupPage />}
       {view === "profile" && <ProfilePage />}
       {view === "hunger" && <HungerMeterPage />}

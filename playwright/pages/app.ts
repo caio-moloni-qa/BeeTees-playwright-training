@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { AuthPages } from "./authPages";
 import { CartDrawer } from "./cartDrawer";
 import { CheckoutPage } from "./checkoutPage";
 import { ConfirmationPage } from "./confirmationPage";
@@ -9,6 +10,7 @@ import { MenuPage } from "./menuPage";
 import type { CountryCode } from "../data/testData";
 
 export class App {
+  readonly auth: AuthPages;
   readonly cart: CartDrawer;
   readonly checkout: CheckoutPage;
   readonly confirmation: ConfirmationPage;
@@ -19,6 +21,7 @@ export class App {
   readonly toast: Locator;
 
   constructor(private readonly page: Page) {
+    this.auth = new AuthPages(page);
     this.cart = new CartDrawer(page);
     this.checkout = new CheckoutPage(page);
     this.confirmation = new ConfirmationPage(page);

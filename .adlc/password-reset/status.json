@@ -1,0 +1,32 @@
+{
+  "slug": "password-reset",
+  "title": "Password reset",
+  "createdAt": "2026-12-06T17:47:11.219Z",
+  "gates": {
+    "intent": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T18:47:37.935Z",
+      "hash": "2cfe4d3d686a5990"
+    },
+    "plan": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T18:45:39.429Z",
+      "hash": "7783dc148033e6ce"
+    },
+    "suite": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T18:47:47.683Z",
+      "hash": "ce05941bdb5e7a31"
+    },
+    "tests": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T19:23:24.953Z",
+      "commit": "cbd7882"
+    },
+    "code": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T19:23:51.418Z",
+      "commit": "cbd7882"
+    }
+  }
+}

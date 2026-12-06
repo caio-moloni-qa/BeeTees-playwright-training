@@ -67,3 +67,19 @@ CREATE TABLE IF NOT EXISTS orders (
   delivery jsonb NOT NULL,
   lines jsonb NOT NULL
 );
+
+-- ADLC promo-codes (Q-1 b): the server records which code an order used and how much it saved.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_usd numeric(10, 2) NOT NULL DEFAULT 0;
+
+-- ADLC password-reset: single-use, expiring reset tokens, stored only as hashes.
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  id text PRIMARY KEY,
+  user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash text NOT NULL UNIQUE,
+  expires_at timestamptz NOT NULL,
+  used_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS password_reset_tokens_user_open
+  ON password_reset_tokens (user_id) WHERE used_at IS NULL;

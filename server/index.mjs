@@ -9,15 +9,22 @@ import {
   parseAddressFromNominatim,
 } from "./geocode.mjs";
 import { loadContent } from "./contentRepository.mjs";
+import { priceOrder } from "./orderPricing.mjs";
 import { lookupViaCep } from "./viacep.mjs";
 import {
+  consumePasswordResetToken,
   createOrder,
+  createPasswordResetToken,
   createUser,
+  expireResetTokensForEmail,
   findUserByEmailAndPassword,
+  findUserIdByEmail,
   getUserById,
   listOrders,
+  updateUserPassword,
   updateUserProfile,
 } from "./authRepository.mjs";
+import { deliverResetToken, registerDevRoutes } from "./devRoutes.mjs";
 
 const app = express();
 const sessions = new Map();
@@ -347,6 +354,66 @@ app.post("/api/auth/signup", async (req, res) => {
   }
 });
 
+// ── ADLC password-reset ─────────────────────────────────────────────────────
+
+const RESET_REQUESTED_MESSAGE = "If an account exists for that email, a reset link has been sent.";
+
+/** BR-6 / threat T-4: after a reset, no session of that user stays signed in. */
+function signOutUserEverywhere(userId) {
+  for (const session of sessions.values()) {
+    if (session?.userId === userId) {
+      session.userId = "";
+    }
+  }
+}
+
+/**
+ * Same status and body for every syntactically valid email, registered or not (BR-1, T-1).
+ * The token goes to the dev-only outbox, never into this response (BR-5).
+ */
+app.post("/api/auth/forgot-password", async (req, res) => {
+  const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+  if (!email.includes("@") || !email.split("@")[1]?.includes(".")) {
+    return res.status(400).json({ error: "Enter a valid email address" });
+  }
+  try {
+    const userId = await findUserIdByEmail(email);
+    if (userId) {
+      deliverResetToken(email, await createPasswordResetToken(userId));
+    }
+    res.json({ ok: true, message: RESET_REQUESTED_MESSAGE });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Unable to process request";
+    res.status(503).json({ error: msg });
+  }
+});
+
+app.post("/api/auth/reset-password", async (req, res) => {
+  const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+  const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
+  if (!token) {
+    return res.status(400).json({ error: "Reset token is required" });
+  }
+  if (newPassword.length < 8) {
+    // Checked before consuming, so a too-short attempt doesn't burn the token.
+    return res.status(400).json({ error: "Password must be at least 8 characters" });
+  }
+  try {
+    const userId = await consumePasswordResetToken(token);
+    if (!userId) {
+      return res.status(400).json({ error: "This reset link is invalid or has expired." });
+    }
+    await updateUserPassword(userId, newPassword);
+    signOutUserEverywhere(userId);
+    res.json({ ok: true });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Unable to reset password";
+    res.status(503).json({ error: msg });
+  }
+});
+
+registerDevRoutes(app, { expireResetTokensForEmail });
+
 app.post("/api/auth/logout", (req, res) => {
   const session = getSession(req, res, false);
   if (session) {
@@ -390,6 +457,33 @@ app.get("/api/orders", async (req, res) => {
   }
 });
 
+async function catalogPrices() {
+  const { products } = await loadContent();
+  return new Map(products.map((p) => [p.id, Number(p.priceUsd)]));
+}
+
+/** Checkout feedback for a promo code, priced from the catalog (guests too). */
+app.post("/api/promo/validate", async (req, res) => {
+  const body = req.body || {};
+  if (typeof body.code !== "string" || !body.code.trim()) {
+    return res.json({ ok: false, error: "promoInvalid" });
+  }
+  try {
+    const quote = priceOrder(body.lines, await catalogPrices(), body.code, new Date());
+    if (quote.ok) {
+      return res.json({ ok: true, code: quote.promoCode, discountUsd: quote.discountUsd, subtotalUsd: quote.subtotalUsd });
+    }
+    if (String(quote.error).startsWith("promo")) {
+      const { error, minOrderUsd } = quote;
+      return res.json(minOrderUsd ? { ok: false, error, minOrderUsd } : { ok: false, error });
+    }
+    res.status(400).json({ error: quote.error });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Unable to validate code";
+    res.status(503).json({ error: msg });
+  }
+});
+
 app.post("/api/orders", async (req, res) => {
   const userId = requireUserId(req, res);
   if (!userId) {
@@ -397,8 +491,14 @@ app.post("/api/orders", async (req, res) => {
   }
 
   try {
-    const id = await createOrder(userId, req.body || {});
-    res.json({ id });
+    const body = req.body || {};
+    // The client's totalUsd and unitPriceUsd are ignored: the server prices the order (Q-1 b).
+    const quote = priceOrder(body.lines, await catalogPrices(), body.promoCode, new Date());
+    if (!quote.ok) {
+      return res.status(400).json({ error: quote.error, minOrderUsd: quote.minOrderUsd });
+    }
+    const id = await createOrder(userId, { ...quote, delivery: body.delivery });
+    res.json({ id, totalUsd: quote.totalUsd });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Unable to save order";
     res.status(503).json({ error: msg });

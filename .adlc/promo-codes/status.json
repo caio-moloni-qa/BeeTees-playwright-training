@@ -1,0 +1,32 @@
+{
+  "slug": "promo-codes",
+  "title": "Promo codes at checkout",
+  "createdAt": "2026-12-06T17:47:11.156Z",
+  "gates": {
+    "intent": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T18:47:32.042Z",
+      "hash": "cfce3777721a89fc"
+    },
+    "plan": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T18:45:33.251Z",
+      "hash": "453328803c64ab70"
+    },
+    "suite": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T18:47:42.913Z",
+      "hash": "fb06e3fecd6a865f"
+    },
+    "tests": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T19:23:11.777Z",
+      "commit": "cbd7882"
+    },
+    "code": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T19:23:18.400Z",
+      "commit": "cbd7882"
+    }
+  }
+}

@@ -7,7 +7,9 @@ export type AppView =
   | "login"
   | "signup"
   | "profile"
-  | "hunger";
+  | "hunger"
+  | "forgot-password"
+  | "reset-password";
 
 export type MenuFilter = "all" | "burger" | "tenders" | "combo" | "drink" | "side";
 

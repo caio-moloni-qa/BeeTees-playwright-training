@@ -55,6 +55,8 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgres://beetee:beetee_dev_password@localhost:5432/beetee_dev
+      # Dev-only routes (reset-token outbox) for the test run. Never set in production.
+      ADLC_DEV_ROUTES: "1"
       CI: "true"
     steps:
       - uses: actions/checkout@v4

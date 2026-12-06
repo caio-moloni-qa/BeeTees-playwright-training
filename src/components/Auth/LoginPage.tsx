@@ -107,6 +107,14 @@ export function LoginPage() {
             <Button
               type="button"
               variant="text"
+              onClick={() => setView("forgot-password")}
+              data-testid="auth-forgot-link"
+            >
+              {t("authForgotLink")}
+            </Button>
+            <Button
+              type="button"
+              variant="text"
               onClick={() => setView("signup")}
             >
               {t("authNeedAccount")} {t("authSignup")}

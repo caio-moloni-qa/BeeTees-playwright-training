@@ -189,15 +189,26 @@ export async function updateUserProfile(userId, body) {
   }
 }
 
+/**
+ * Stores an order whose total the server already computed (see priceOrder in index.mjs).
+ * Never pass a client-supplied total here.
+ */
 export async function createOrder(userId, order) {
   const id = randomUUID();
-  const totalUsd = Number(order.totalUsd || 0);
   await pool.query(
     `
-      INSERT INTO orders (id, user_id, total_usd, delivery, lines)
-      VALUES ($1, $2, $3, $4, $5)
+      INSERT INTO orders (id, user_id, total_usd, delivery, lines, promo_code, discount_usd)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
     `,
-    [id, userId, totalUsd, JSON.stringify(order.delivery || {}), JSON.stringify(order.lines || [])]
+    [
+      id,
+      userId,
+      order.totalUsd,
+      JSON.stringify(order.delivery || {}),
+      JSON.stringify(order.lines),
+      order.promoCode ?? null,
+      order.discountUsd ?? 0,
+    ]
   );
   return id;
 }
@@ -205,7 +216,7 @@ export async function createOrder(userId, order) {
 export async function listOrders(userId) {
   const result = await pool.query(
     `
-      SELECT id, ordered_at, total_usd, delivery, lines
+      SELECT id, ordered_at, total_usd, delivery, lines, promo_code, discount_usd
       FROM orders
       WHERE user_id = $1
       ORDER BY ordered_at DESC
@@ -218,5 +229,80 @@ export async function listOrders(userId) {
     totalUsd: Number(row.total_usd),
     delivery: row.delivery,
     lines: row.lines,
+    promoCode: row.promo_code ?? null,
+    discountUsd: Number(row.discount_usd ?? 0),
   }));
+}
+
+// ── ADLC password-reset ──────────────────────────────────────────────────────
+
+const RESET_TOKEN_TTL_MS = 30 * 60 * 1000; // BR-2
+
+/** Reset tokens are stored hashed; the raw token never touches the database. */
+export function hashResetToken(token) {
+  return createHash("sha256").update(`beetee-reset:${token}`).digest("hex");
+}
+
+export async function findUserIdByEmail(email) {
+  const result = await pool.query("SELECT id FROM users WHERE lower(email) = lower($1) LIMIT 1", [email]);
+  return result.rows[0]?.id ?? null;
+}
+
+/**
+ * Issues a new raw token for `userId`. Older open tokens for the same user are closed first,
+ * so only the latest link works (threat T-3).
+ */
+export async function createPasswordResetToken(userId) {
+  const token = randomUUID();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      "UPDATE password_reset_tokens SET used_at = now() WHERE user_id = $1 AND used_at IS NULL",
+      [userId]
+    );
+    await client.query(
+      `INSERT INTO password_reset_tokens (id, user_id, token_hash, expires_at)
+       VALUES ($1, $2, $3, $4)`,
+      [randomUUID(), userId, hashResetToken(token), new Date(Date.now() + RESET_TOKEN_TTL_MS)]
+    );
+    await client.query("COMMIT");
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  } finally {
+    client.release();
+  }
+  return token;
+}
+
+/**
+ * Marks the token used and returns its user id, or null if it is unknown, used or expired.
+ * One atomic statement, so two concurrent requests can't both consume it (threat T-2, BR-3).
+ */
+export async function consumePasswordResetToken(rawToken) {
+  const result = await pool.query(
+    `UPDATE password_reset_tokens
+        SET used_at = now()
+      WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
+      RETURNING user_id`,
+    [hashResetToken(rawToken)]
+  );
+  return result.rows[0]?.user_id ?? null;
+}
+
+export async function updateUserPassword(userId, newPassword) {
+  await pool.query("UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1", [
+    userId,
+    hashPassword(newPassword),
+  ]);
+}
+
+/** Dev-only (DT-05): expire every open token of a user so expiry can be tested without waiting. */
+export async function expireResetTokensForEmail(email) {
+  await pool.query(
+    `UPDATE password_reset_tokens SET expires_at = now() - interval '1 second'
+      WHERE used_at IS NULL AND user_id = (SELECT id FROM users WHERE lower(email) = lower($1))`,
+    [email]
+  );
 }
