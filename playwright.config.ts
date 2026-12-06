@@ -23,6 +23,8 @@ export default defineConfig({
   workers: 1,
 
   reporter: [
+    // On CI, also emit each failure as a GitHub annotation (file:line + error) on the PR.
+    ...(process.env.CI ? ([["github"]] as const) : []),
     ["list"],
     ["html", { outputFolder: "playwright-report", open: "never" }],
   ],
