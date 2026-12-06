@@ -5,13 +5,18 @@
   "gates": {
     "intent": {
       "by": "Caio Moloni",
-      "at": "2026-12-06T18:40:44.052Z",
-      "hash": "92420f8f6ee006ed"
+      "at": "2026-12-06T18:47:37.935Z",
+      "hash": "2cfe4d3d686a5990"
     },
     "plan": {
       "by": "Caio Moloni",
       "at": "2026-12-06T18:45:39.429Z",
       "hash": "7783dc148033e6ce"
+    },
+    "suite": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T18:47:47.683Z",
+      "hash": "ce05941bdb5e7a31"
     }
   }
 }
