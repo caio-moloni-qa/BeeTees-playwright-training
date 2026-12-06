@@ -59,6 +59,17 @@ describe("pickForHungerLevel", () => {
     for (const l of levels) expect(pickForHungerLevel([], l)).toEqual([]);
   });
 
+  it("DT-06 every level is non-empty and bucket sizes differ by at most 1, for catalogs of 4 to 40", () => {
+    for (let size = 4; size <= 40; size++) {
+      const products = catalog(size);
+      const sizes = levels.map((l) => pickForHungerLevel(products, l).length);
+
+      expect(sizes.every((n) => n > 0), `size ${size}: ${sizes.join("/")}`).toBe(true);
+      expect(Math.max(...sizes) - Math.min(...sizes), `size ${size}: ${sizes.join("/")}`).toBeLessThanOrEqual(1);
+      expect(sizes.reduce((a, b) => a + b, 0)).toBe(size);
+    }
+  });
+
   it("does not mutate the catalog it is given", () => {
     const products = catalog(16);
     const before = products.map((p) => p.id);

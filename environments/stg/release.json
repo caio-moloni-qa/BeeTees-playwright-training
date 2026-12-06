@@ -1,5 +1,5 @@
 {
   "env": "stg",
-  "version": null,
-  "commit": null
+  "version": "0.0.15",
+  "commit": "4494573f7d872ca9e7f7ca3ae0771687ab6943aa"
 }
