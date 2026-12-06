@@ -27,6 +27,29 @@ export async function signUpThrowaway(request: APIRequestContext, password = "Pa
   return { email, password };
 }
 
+/** ADLC password-reset: request a reset (same response whether or not the email exists). */
+export async function requestReset(request: APIRequestContext, email: string) {
+  return request.post("/api/auth/forgot-password", { data: { email } });
+}
+
+/** Reads the latest reset token for `email` from the dev-only outbox (ADLC_DEV_ROUTES=1). */
+export async function outboxToken(request: APIRequestContext, email: string): Promise<string> {
+  const res = await request.get(`/api/dev/outbox?email=${encodeURIComponent(email)}`);
+  expect(res.ok(), `dev outbox unavailable (${res.status()}). Is ADLC_DEV_ROUTES=1 set?`).toBeTruthy();
+  const { token } = await res.json();
+  expect(token, `no reset token in the outbox for ${email}`).toBeTruthy();
+  return token;
+}
+
+export async function resetPassword(request: APIRequestContext, token: string, newPassword: string) {
+  return request.post("/api/auth/reset-password", { data: { token, newPassword } });
+}
+
+export async function canSignIn(request: APIRequestContext, email: string, password: string): Promise<boolean> {
+  const res = await request.post("/api/auth/login", { data: { email, password } });
+  return res.ok();
+}
+
 /** Parses "$3.49" / "R$ 18,15" into a number. */
 export function money(text: string | null): number {
   const raw = (text ?? "").replace(/[^\d,.-]/g, "");
