@@ -189,15 +189,26 @@ export async function updateUserProfile(userId, body) {
   }
 }
 
+/**
+ * Stores an order whose total the server already computed (see priceOrder in index.mjs).
+ * Never pass a client-supplied total here.
+ */
 export async function createOrder(userId, order) {
   const id = randomUUID();
-  const totalUsd = Number(order.totalUsd || 0);
   await pool.query(
     `
-      INSERT INTO orders (id, user_id, total_usd, delivery, lines)
-      VALUES ($1, $2, $3, $4, $5)
+      INSERT INTO orders (id, user_id, total_usd, delivery, lines, promo_code, discount_usd)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
     `,
-    [id, userId, totalUsd, JSON.stringify(order.delivery || {}), JSON.stringify(order.lines || [])]
+    [
+      id,
+      userId,
+      order.totalUsd,
+      JSON.stringify(order.delivery || {}),
+      JSON.stringify(order.lines),
+      order.promoCode ?? null,
+      order.discountUsd ?? 0,
+    ]
   );
   return id;
 }
@@ -205,7 +216,7 @@ export async function createOrder(userId, order) {
 export async function listOrders(userId) {
   const result = await pool.query(
     `
-      SELECT id, ordered_at, total_usd, delivery, lines
+      SELECT id, ordered_at, total_usd, delivery, lines, promo_code, discount_usd
       FROM orders
       WHERE user_id = $1
       ORDER BY ordered_at DESC
@@ -218,5 +229,7 @@ export async function listOrders(userId) {
     totalUsd: Number(row.total_usd),
     delivery: row.delivery,
     lines: row.lines,
+    promoCode: row.promo_code ?? null,
+    discountUsd: Number(row.discount_usd ?? 0),
   }));
 }

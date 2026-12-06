@@ -67,3 +67,7 @@ CREATE TABLE IF NOT EXISTS orders (
   delivery jsonb NOT NULL,
   lines jsonb NOT NULL
 );
+
+-- ADLC promo-codes (Q-1 b): the server records which code an order used and how much it saved.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_usd numeric(10, 2) NOT NULL DEFAULT 0;

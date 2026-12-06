@@ -9,6 +9,7 @@ import {
   parseAddressFromNominatim,
 } from "./geocode.mjs";
 import { loadContent } from "./contentRepository.mjs";
+import { priceOrder } from "./orderPricing.mjs";
 import { lookupViaCep } from "./viacep.mjs";
 import {
   createOrder,
@@ -390,6 +391,33 @@ app.get("/api/orders", async (req, res) => {
   }
 });
 
+async function catalogPrices() {
+  const { products } = await loadContent();
+  return new Map(products.map((p) => [p.id, Number(p.priceUsd)]));
+}
+
+/** Checkout feedback for a promo code, priced from the catalog (guests too). */
+app.post("/api/promo/validate", async (req, res) => {
+  const body = req.body || {};
+  if (typeof body.code !== "string" || !body.code.trim()) {
+    return res.json({ ok: false, error: "promoInvalid" });
+  }
+  try {
+    const quote = priceOrder(body.lines, await catalogPrices(), body.code, new Date());
+    if (quote.ok) {
+      return res.json({ ok: true, code: quote.promoCode, discountUsd: quote.discountUsd, subtotalUsd: quote.subtotalUsd });
+    }
+    if (String(quote.error).startsWith("promo")) {
+      const { error, minOrderUsd } = quote;
+      return res.json(minOrderUsd ? { ok: false, error, minOrderUsd } : { ok: false, error });
+    }
+    res.status(400).json({ error: quote.error });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Unable to validate code";
+    res.status(503).json({ error: msg });
+  }
+});
+
 app.post("/api/orders", async (req, res) => {
   const userId = requireUserId(req, res);
   if (!userId) {
@@ -397,8 +425,14 @@ app.post("/api/orders", async (req, res) => {
   }
 
   try {
-    const id = await createOrder(userId, req.body || {});
-    res.json({ id });
+    const body = req.body || {};
+    // The client's totalUsd and unitPriceUsd are ignored: the server prices the order (Q-1 b).
+    const quote = priceOrder(body.lines, await catalogPrices(), body.promoCode, new Date());
+    if (!quote.ok) {
+      return res.status(400).json({ error: quote.error, minOrderUsd: quote.minOrderUsd });
+    }
+    const id = await createOrder(userId, { ...quote, delivery: body.delivery });
+    res.json({ id, totalUsd: quote.totalUsd });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Unable to save order";
     res.status(503).json({ error: msg });
