@@ -183,7 +183,16 @@
     "authMaybeLater": "Maybe later",
     "authReorderPrompt": "Feeling hungry? Reorder your favorite combo!",
     "authItemCount": "{count} item(s)",
-    "authLoginRequired": "Log in to access your profile."
+    "authLoginRequired": "Log in to access your profile.",
+    "promoLabel": "Promo code",
+    "promoApply": "Apply",
+    "promoRemove": "Remove",
+    "promoAppliedLabel": "Code {code} applied",
+    "promoInvalid": "This code is not valid.",
+    "promoExpired": "This code has expired.",
+    "promoBelowMinimum": "This code needs an order of at least {min}.",
+    "promoUnavailable": "We could not check this code. Try again.",
+    "checkoutDiscount": "Discount"
   },
   "pt-BR": {
     "categoryAll": "Tudo",
@@ -369,6 +378,15 @@
     "authMaybeLater": "Talvez depois",
     "authReorderPrompt": "Com fome? Peca seu combo favorito de novo!",
     "authItemCount": "{count} item(s)",
-    "authLoginRequired": "Entre para acessar seu perfil."
+    "authLoginRequired": "Entre para acessar seu perfil.",
+    "promoLabel": "Cupom de desconto",
+    "promoApply": "Aplicar",
+    "promoRemove": "Remover",
+    "promoAppliedLabel": "Cupom {code} aplicado",
+    "promoInvalid": "Este cupom não é válido.",
+    "promoExpired": "Este cupom expirou.",
+    "promoBelowMinimum": "Este cupom exige um pedido mínimo de {min}.",
+    "promoUnavailable": "Não foi possível validar o cupom. Tente de novo.",
+    "checkoutDiscount": "Desconto"
   }
 }

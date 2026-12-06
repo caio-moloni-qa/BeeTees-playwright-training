@@ -71,11 +71,14 @@ export function CheckoutPage() {
         unitPriceUsd: line.unitPriceUsd,
         customizationSummary: line.customizationSummary,
       }));
-      await saveOrder({ totalUsd: subtotal, delivery, lines });
+      // The server prices the order and re-validates the code; totalUsd is informational.
+      const promoCode = useCheckoutStore.getState().appliedPromo?.code;
+      await saveOrder({ totalUsd: subtotal, delivery, lines, promoCode });
       const nextOrders = await fetchPreviousOrders();
       setOrders(nextOrders);
     }
     clearCart();
+    useCheckoutStore.getState().setAppliedPromo(null);
     setView("confirmation");
   };
 

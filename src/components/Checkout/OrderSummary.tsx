@@ -20,6 +20,7 @@ import {
 import { getProductById } from "../../data/products";
 import { formatPrice, productShortName, t } from "../../i18n/locale";
 import { DonationSection } from "./DonationSection";
+import { PromoCodeSection } from "./PromoCodeSection";
 
 const TIP_OPTIONS: TipPercent[] = [0, 10, 15, 20];
 
@@ -37,7 +38,10 @@ export function OrderSummary() {
       : f.donationType === "percent"
         ? (subtotal * f.donationAmount) / 100
         : 0;
-  const grandTotal = subtotal + tipAmount + donationAmount;
+  // Tip and donation stay based on the pre-discount subtotal; the code only discounts items (BR-2).
+  const appliedPromo = useCheckoutStore((s) => s.appliedPromo);
+  const discount = appliedPromo?.discountUsd ?? 0;
+  const grandTotal = Math.max(0, subtotal - discount) + tipAmount + donationAmount;
 
   return (
     <Paper variant="outlined" sx={{ p: 2.5 }} aria-labelledby="checkout-summary-title">
@@ -123,6 +127,8 @@ export function OrderSummary() {
 
       <DonationSection />
 
+      <PromoCodeSection />
+
       <Divider sx={{ my: 2 }} />
 
       <Stack spacing={1}>
@@ -132,6 +138,21 @@ export function OrderSummary() {
             {formatPrice(subtotal)}
           </Typography>
         </Stack>
+        {appliedPromo && (
+          <Stack
+            direction="row"
+            sx={{ justifyContent: "space-between" }}
+            data-testid="checkout-discount-amount"
+          >
+            <Typography variant="body2">
+              {t("checkoutDiscount")} ({appliedPromo.code})
+            </Typography>
+            <Typography variant="body2" color="secondary">
+              {"−"}
+              {formatPrice(discount)}
+            </Typography>
+          </Stack>
+        )}
         {f.tipPercent > 0 && (
           <Stack
             direction="row"

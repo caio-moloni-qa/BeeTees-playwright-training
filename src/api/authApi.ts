@@ -97,10 +97,34 @@ export async function fetchPreviousOrders(): Promise<PreviousOrder[]> {
   return data.orders;
 }
 
+export type PromoErrorKey = "promoInvalid" | "promoExpired" | "promoBelowMinimum";
+export type PromoValidation =
+  | { ok: true; code: string; discountUsd: number; subtotalUsd: number }
+  | { ok: false; error: PromoErrorKey; minOrderUsd?: number };
+
+/** The server is the only place codes live and are priced (ADLC promo-codes, Q-1 b). */
+export async function validatePromoCode(
+  code: string,
+  lines: { productId: string; quantity: number }[]
+): Promise<PromoValidation> {
+  const res = await fetch("/api/promo/validate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ code, lines }),
+  });
+  if (!res.ok) {
+    throw await readError(res, "Unable to validate code");
+  }
+  return (await res.json()) as PromoValidation;
+}
+
 export async function saveOrder(body: {
+  /** Informational only: the server recomputes the total from catalog prices. */
   totalUsd: number;
   delivery: unknown;
   lines: unknown[];
+  promoCode?: string;
 }): Promise<string> {
   const res = await fetch("/api/orders", {
     method: "POST",

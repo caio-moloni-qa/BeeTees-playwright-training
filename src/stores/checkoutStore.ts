@@ -40,11 +40,16 @@ const emptyForm = (): CheckoutForm => ({
   donationCustomPercent: "",
 });
 
+/** A code the server accepted for the current cart (ADLC promo-codes). One at a time (BR-5). */
+export type AppliedPromo = { code: string; discountUsd: number; subtotalUsd: number };
+
 type CheckoutState = {
   form: CheckoutForm;
   errors: Record<string, string>;
   /** Filled in after submit so the confirmation page can greet the user. */
   confirmedUserName: string;
+  appliedPromo: AppliedPromo | null;
+  setAppliedPromo: (promo: AppliedPromo | null) => void;
 
   setField: <K extends keyof CheckoutForm>(field: K, value: CheckoutForm[K]) => void;
   resetForm: () => void;
@@ -58,6 +63,8 @@ export const useCheckoutStore = create<CheckoutState>((set) => ({
   form: emptyForm(),
   errors: {},
   confirmedUserName: "",
+  appliedPromo: null,
+  setAppliedPromo: (promo) => set({ appliedPromo: promo }),
 
   setField: (field, value) =>
     set((state) => ({
@@ -66,7 +73,7 @@ export const useCheckoutStore = create<CheckoutState>((set) => ({
       errors: state.errors[field] ? omitKey(state.errors, field) : state.errors,
     })),
 
-  resetForm: () => set({ form: emptyForm(), errors: {} }),
+  resetForm: () => set({ form: emptyForm(), errors: {}, appliedPromo: null }),
 
   setErrors: (errors) => set({ errors }),
   clearError: (field) =>
