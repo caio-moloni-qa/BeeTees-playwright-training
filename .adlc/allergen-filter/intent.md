@@ -60,7 +60,7 @@ restrições, para encontrar rápido o que posso comer.
 
 ## Links
 
-- Issue: _(preenchido ao criar a issue)_
+- Issue: [#14](https://github.com/caio-moloni-qa/BeeTees-playwright-training/issues/14)
 - Pontos de partida no código: `database/seeds/products.json`, `database/schema.sql`
   (`products`), `server/contentRepository.mjs`, `src/components/Menu/CategoryFilter.tsx`,
   `MenuSearch.tsx`, `ProductCard.tsx`

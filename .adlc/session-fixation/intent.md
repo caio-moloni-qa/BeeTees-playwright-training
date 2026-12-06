@@ -58,7 +58,7 @@ ninguém que conhecia a minha sessão anterior consiga usar a minha conta.
 
 ## Links
 
-- Issue: _(preenchido ao criar a issue)_
+- Issue: [#17](https://github.com/caio-moloni-qa/BeeTees-playwright-training/issues/17)
 - Pontos de partida no código: `server/index.mjs` (`getSession`, `setSessionCookie`, rotas
   `/api/auth/login`, `/api/auth/signup`, `/api/auth/logout`). Compare com
   `signOutUserEverywhere` do reset de senha.

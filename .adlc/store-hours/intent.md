@@ -59,7 +59,7 @@ um pedido que não vai chegar.
 
 ## Links
 
-- Issue: _(preenchido ao criar a issue)_
+- Issue: [#16](https://github.com/caio-moloni-qa/BeeTees-playwright-training/issues/16)
 - Pontos de partida no código: `src/data/stores.ts`, `src/types/store.ts`,
   `src/components/Menu/StoreBanner.tsx`, `src/components/Checkout/CheckoutPage.tsx`,
   `server/index.mjs` (`POST /api/orders`)

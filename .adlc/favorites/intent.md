@@ -57,7 +57,7 @@ favoritos, para montar o pedido mais rápido.
 
 ## Links
 
-- Issue: _(preenchido ao criar a issue)_
+- Issue: [#15](https://github.com/caio-moloni-qa/BeeTees-playwright-training/issues/15)
 - Pontos de partida no código: `database/schema.sql`, `server/authRepository.mjs`,
   `server/index.mjs` (rotas `/api/auth/*`, `requireUserId`), `src/components/Menu/ProductCard.tsx`,
   `src/components/Profile/ProfilePage.tsx`, `src/stores/authStore.ts`
