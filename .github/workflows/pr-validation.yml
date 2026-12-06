@@ -18,7 +18,7 @@ concurrency:
 jobs:
   gates:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: Playwright 1.59 installs OS deps only for Ubuntu 20.04/22.04/24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +41,7 @@ jobs:
           exit $failed
 
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: Playwright 1.59 installs OS deps only for Ubuntu 20.04/22.04/24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -74,7 +74,10 @@ jobs:
         run: npm run db:setup
 
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          grep PRETTY_NAME /etc/os-release
+          npx playwright --version
+          npx playwright install --with-deps chromium
 
       - name: Start API + web
         run: |
@@ -99,12 +102,13 @@ jobs:
           path: |
             playwright-report/
             app.log
+          if-no-files-found: ignore
           retention-days: 14
 
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: validate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: Playwright 1.59 installs OS deps only for Ubuntu 20.04/22.04/24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
