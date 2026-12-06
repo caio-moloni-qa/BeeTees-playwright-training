@@ -13,6 +13,16 @@ export class CheckoutPage {
   readonly cardCvc: Locator;
   readonly storeName: Locator;
   readonly placeOrder: Locator;
+  readonly subtotal: Locator;
+  readonly total: Locator;
+  readonly tipAmount: Locator;
+  readonly donationAmount: Locator;
+  readonly discountAmount: Locator;
+  readonly promoInput: Locator;
+  readonly promoApply: Locator;
+  readonly promoApplied: Locator;
+  readonly promoRemove: Locator;
+  readonly promoError: Locator;
 
   constructor(private readonly page: Page) {
     this.pageRoot = page.getByTestId("checkout-page");
@@ -27,6 +37,29 @@ export class CheckoutPage {
     this.cardCvc = page.getByTestId("checkout-card-cvc");
     this.storeName = page.getByTestId("checkout-store-name");
     this.placeOrder = page.getByTestId("place-order");
+    this.subtotal = page.getByTestId("checkout-subtotal");
+    this.total = page.getByTestId("checkout-total").locator("strong");
+    this.tipAmount = page.getByTestId("checkout-tip-amount").locator("p").last();
+    this.donationAmount = page.getByTestId("checkout-donation-amount").locator("p").last();
+    this.discountAmount = page.getByTestId("checkout-discount-amount").locator("p").last();
+    this.promoInput = page.getByTestId("promo-code-input");
+    this.promoApply = page.getByTestId("promo-code-apply");
+    this.promoApplied = page.getByTestId("promo-code-applied");
+    this.promoRemove = page.getByTestId("promo-code-remove");
+    this.promoError = page.getByTestId("promo-code-error");
+  }
+
+  async applyPromo(code: string): Promise<void> {
+    await this.promoInput.fill(code);
+    await this.promoApply.click();
+  }
+
+  async chooseTip(percent: 0 | 10 | 15 | 20): Promise<void> {
+    await this.page.getByTestId(`tip-option-${percent}`).click();
+  }
+
+  async chooseFixedDonation(amount: 1 | 2 | 5): Promise<void> {
+    await this.page.getByTestId(`donation-fixed-${amount}`).click();
   }
 
   error(field: string): Locator {

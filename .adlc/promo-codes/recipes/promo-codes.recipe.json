@@ -1,0 +1,26 @@
+{
+  "intent": "promo-codes",
+  "story": "promo-codes",
+  "recordedAt": "2026-12-06",
+  "description": "Precondition for every PC scenario: the API is up and the Cheeseburguer used in the checkout cart exists with a numeric price. Captures that price so tests derive subtotals and discounts (BR-2, BR-3, BR-4) instead of hardcoding them. Read-only. PC-10's signed-in customer is a throwaway account each test creates for itself, so no shared account lives in a fixture.",
+  "baseUrl": "http://localhost:3001",
+  "steps": [
+    {
+      "id": "api-up",
+      "call": "GET /api/health",
+      "expect": { "status": 200, "checks": [{ "path": "ok", "equals": true }] }
+    },
+    {
+      "id": "cheeseburguer-priced",
+      "call": "GET /api/content",
+      "expect": {
+        "status": 200,
+        "checks": [
+          { "path": "products[id=cheeseburguer].priceUsd", "type": "number" },
+          { "path": "products[id=cheeseburguer].priceUsd", "gte": 0.01 }
+        ]
+      },
+      "capture": { "cheeseburguerPriceUsd": "products[id=cheeseburguer].priceUsd" }
+    }
+  ]
+}

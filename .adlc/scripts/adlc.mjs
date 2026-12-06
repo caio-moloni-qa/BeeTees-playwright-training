@@ -207,10 +207,16 @@ function traceability(slug) {
 
 // ───────────────────────── recipe replay ─────────────────────────
 function getPath(obj, pathStr) {
-  // supports a.b.c, a.length, a[*].b (fan-out → array)
+  // supports a.b.c, a.length, a[*].b (fan-out → array), a[id=x].b (first item whose field equals x)
   let cur = [obj];
   let fanned = false;
   for (const part of pathStr.split(".")) {
+    const pick = part.match(/^(.+)\[(\w+)=([^\]]+)\]$/);
+    if (pick) {
+      const [, key, field, value] = pick;
+      cur = cur.map((v) => (Array.isArray(v?.[key]) ? v[key].find((x) => String(x?.[field]) === value) : undefined));
+      continue;
+    }
     const star = part.endsWith("[*]");
     const key = star ? part.slice(0, -3) : part;
     cur = cur.map((v) => (key === "length" && Array.isArray(v) ? v.length : v?.[key]));
