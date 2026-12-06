@@ -2,5 +2,11 @@
   "slug": "promo-codes",
   "title": "Promo codes at checkout",
   "createdAt": "2026-12-06T17:47:11.156Z",
-  "gates": {}
+  "gates": {
+    "intent": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T18:40:37.127Z",
+      "hash": "f438fef55b1a277b"
+    }
+  }
 }
