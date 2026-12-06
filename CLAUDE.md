@@ -24,5 +24,6 @@ Hard rules for agents:
 - **Test titles end with** `@<layer> @P<n> @<ID>-<nn>` matching the `.feature` scenario.
   `@blocked` scenarios are written in full under `test.fixme`.
 - **Test-first.** In `/adlc-implement`, every slice goes write-tests → verify-red → write-impl →
-  verify-green → commit.
+  verify-green → commit. Unit `DT-xx` tests are Vitest (`npm run test:unit`,
+  `src/**/*.test.ts`, title starts with the DT id).
 - **No AI at run time.** CI, recipe replay and test runs are deterministic scripts.

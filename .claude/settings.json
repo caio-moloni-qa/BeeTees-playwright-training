@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(node .adlc/scripts/adlc.mjs approve:*)",
+      "Bash(node .adlc/scripts/adlc.mjs revoke:*)",
+      "Bash(npm run adlc -- approve:*)",
+      "Bash(npm run adlc -- revoke:*)",
+      "PowerShell(node .adlc/scripts/adlc.mjs approve:*)",
+      "PowerShell(node .adlc/scripts/adlc.mjs revoke:*)",
+      "PowerShell(npm run adlc -- approve:*)",
+      "PowerShell(npm run adlc -- revoke:*)",
+      "Edit(.adlc/**/status.json)",
+      "Write(.adlc/**/status.json)"
+    ]
+  }
+}

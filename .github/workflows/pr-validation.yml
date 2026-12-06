@@ -67,6 +67,9 @@ jobs:
       - name: Build (typecheck + bundle)
         run: npm run build
 
+      - name: Unit tests (developer test plans, DT-xx)
+        run: npm run test:unit
+
       - name: Acceptance suites — lint and suite↔test traceability
         run: node .adlc/scripts/adlc.mjs check --all
 

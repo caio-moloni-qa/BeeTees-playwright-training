@@ -60,6 +60,7 @@ Optional env vars:
 | `npm run db:setup` | Migrate + seed |
 | `npm run build` | TypeScript + Vite production build |
 | `npm test` | Playwright headless run |
+| `npm run test:unit` | Vitest unit tests (`src/**/*.test.ts`, the ADLC `DT-xx` tests) |
 | `npm run test:ui` | Playwright UI mode |
 | `npm run test:headed` | Headed Chromium |
 | `npm run test:report` | Open HTML report |

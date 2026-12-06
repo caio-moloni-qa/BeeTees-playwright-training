@@ -20,7 +20,8 @@
     "adlc": "node .adlc/scripts/adlc.mjs",
     "adlc:status": "node .adlc/scripts/adlc.mjs status",
     "adlc:check": "node .adlc/scripts/adlc.mjs check --all",
-    "adlc:replay": "node .adlc/scripts/adlc.mjs replay --all"
+    "adlc:replay": "node .adlc/scripts/adlc.mjs replay --all",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -43,6 +44,7 @@
     "@vitejs/plugin-react": "^4.7.0",
     "concurrently": "^9.1.2",
     "typescript": "~5.7.2",
-    "vite": "^6.0.1"
+    "vite": "^6.0.1",
+    "vitest": "^3.2.4"
   }
 }
