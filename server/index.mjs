@@ -12,13 +12,19 @@ import { loadContent } from "./contentRepository.mjs";
 import { priceOrder } from "./orderPricing.mjs";
 import { lookupViaCep } from "./viacep.mjs";
 import {
+  consumePasswordResetToken,
   createOrder,
+  createPasswordResetToken,
   createUser,
+  expireResetTokensForEmail,
   findUserByEmailAndPassword,
+  findUserIdByEmail,
   getUserById,
   listOrders,
+  updateUserPassword,
   updateUserProfile,
 } from "./authRepository.mjs";
+import { deliverResetToken, registerDevRoutes } from "./devRoutes.mjs";
 
 const app = express();
 const sessions = new Map();
@@ -347,6 +353,66 @@ app.post("/api/auth/signup", async (req, res) => {
     res.status(503).json({ error: msg });
   }
 });
+
+// ── ADLC password-reset ─────────────────────────────────────────────────────
+
+const RESET_REQUESTED_MESSAGE = "If an account exists for that email, a reset link has been sent.";
+
+/** BR-6 / threat T-4: after a reset, no session of that user stays signed in. */
+function signOutUserEverywhere(userId) {
+  for (const session of sessions.values()) {
+    if (session?.userId === userId) {
+      session.userId = "";
+    }
+  }
+}
+
+/**
+ * Same status and body for every syntactically valid email, registered or not (BR-1, T-1).
+ * The token goes to the dev-only outbox, never into this response (BR-5).
+ */
+app.post("/api/auth/forgot-password", async (req, res) => {
+  const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+  if (!email.includes("@") || !email.split("@")[1]?.includes(".")) {
+    return res.status(400).json({ error: "Enter a valid email address" });
+  }
+  try {
+    const userId = await findUserIdByEmail(email);
+    if (userId) {
+      deliverResetToken(email, await createPasswordResetToken(userId));
+    }
+    res.json({ ok: true, message: RESET_REQUESTED_MESSAGE });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Unable to process request";
+    res.status(503).json({ error: msg });
+  }
+});
+
+app.post("/api/auth/reset-password", async (req, res) => {
+  const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+  const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
+  if (!token) {
+    return res.status(400).json({ error: "Reset token is required" });
+  }
+  if (newPassword.length < 8) {
+    // Checked before consuming, so a too-short attempt doesn't burn the token.
+    return res.status(400).json({ error: "Password must be at least 8 characters" });
+  }
+  try {
+    const userId = await consumePasswordResetToken(token);
+    if (!userId) {
+      return res.status(400).json({ error: "This reset link is invalid or has expired." });
+    }
+    await updateUserPassword(userId, newPassword);
+    signOutUserEverywhere(userId);
+    res.json({ ok: true });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Unable to reset password";
+    res.status(503).json({ error: msg });
+  }
+});
+
+registerDevRoutes(app, { expireResetTokensForEmail });
 
 app.post("/api/auth/logout", (req, res) => {
   const session = getSession(req, res, false);
