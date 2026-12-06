@@ -140,3 +140,12 @@ jobs:
             package.json
             package-lock.json
             .adlc/
+      - name: How to release this build (stage 9)
+        run: |
+          {
+            echo "## Build ${{ steps.v.outputs.version }} publicado"
+            echo "Para liberar em STG, abra um PR com:"
+            echo '```'
+            echo "npm run adlc -- release stg ${{ steps.v.outputs.version }} ${{ github.sha }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,123 @@
+# ADLC stage 10 — verify the released version, deterministically (no AI).
+# "STG" here is an ephemeral environment: the commit pinned in environments/stg/release.json
+# is checked out, started with its own Postgres, and its own acceptance tests run against it,
+# so the tests always match the code that was released (same commit = same version).
+name: Verify STG
+
+on:
+  push:
+    branches: [master]
+    paths: [environments/stg/release.json]   # a merged release PR (stage 9)
+  schedule:
+    - cron: "0 11,21 * * *"                  # 08h e 18h em Brasília (UTC-3)
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit a verificar (vazio = o que está em environments/stg/release.json)"
+        required: false
+
+concurrency:
+  group: verify-stg
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04   # pinned: Playwright 1.59 installs OS deps only for Ubuntu 20.04/22.04/24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: beetee_dev
+          POSTGRES_USER: beetee
+          POSTGRES_PASSWORD: beetee_dev_password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U beetee -d beetee_dev"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://beetee:beetee_dev_password@localhost:5432/beetee_dev
+      CI: "true"
+    steps:
+      - name: Read the release pointer and the reporting scripts from master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          path: ctl
+
+      - name: Resolve version under test
+        id: rel
+        run: |
+          commit="${{ inputs.commit }}"
+          version=$(node -p "require('./ctl/environments/stg/release.json').version || ''")
+          if [ -z "$commit" ]; then commit=$(node -p "require('./ctl/environments/stg/release.json').commit || ''"); fi
+          if [ -z "$commit" ]; then
+            echo "## Verify STG" >> "$GITHUB_STEP_SUMMARY"
+            echo "Nenhuma versão liberada ainda em \`environments/stg/release.json\`. Nada a verificar." >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "version=${version:-manual}" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the released commit (app + its own tests)
+        if: steps.rel.outputs.skip != 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.rel.outputs.commit }}
+          path: app
+
+      - uses: actions/setup-node@v4
+        if: steps.rel.outputs.skip != 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install, seed, start
+        if: steps.rel.outputs.skip != 'true'
+        working-directory: app
+        run: |
+          npm ci
+          npm run db:setup
+          npx playwright install --with-deps chromium
+          nohup npm run dev:all > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3001/api/health >/dev/null && curl -sf http://localhost:5173 >/dev/null && exit 0
+            sleep 2
+          done
+          cat app.log; exit 1
+
+      - name: Test data — replay recipes
+        if: steps.rel.outputs.skip != 'true'
+        working-directory: app
+        run: node .adlc/scripts/adlc.mjs replay --all
+
+      - name: Acceptance tests
+        id: tests
+        if: steps.rel.outputs.skip != 'true'
+        working-directory: app
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+        run: npx playwright test --project=chromium --reporter=github,list,json,html
+
+      - name: Report by priority and intent
+        if: steps.rel.outputs.skip != 'true' && always()
+        run: |
+          node ctl/.adlc/scripts/summarize-results.mjs app/results.json \
+            "Verify STG · versão ${{ steps.rel.outputs.version }} · ${{ steps.rel.outputs.commit }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        if: steps.rel.outputs.skip != 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-stg-${{ steps.rel.outputs.version }}-${{ github.run_number }}
+          path: |
+            app/playwright-report/
+            app/results.json
+            app/app.log
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Fail the run if any test failed
+        if: steps.rel.outputs.skip != 'true' && steps.tests.outcome == 'failure'
+        run: exit 1
