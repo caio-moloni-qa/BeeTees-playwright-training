@@ -275,6 +275,7 @@ Specs:
 | `order-confirmation.spec.ts` | Confirmation page content |
 | `navigation.spec.ts` | Routing and navigation |
 | `dynamic-translation.spec.ts` | EN/PT locale behavior |
+| `hunger-meter.spec.ts` | Hunger meter levels, calorie-quartile picks, add to cart (ADLC: `.adlc/hunger-meter/`) |
 
 Playwright config:
 
@@ -287,6 +288,19 @@ Playwright config:
 | Retries | `0` local, `2` CI |
 | Trace | first retry |
 | Screenshot | failure only |
+
+## ADLC
+
+Features move through an intent → plan → acceptance suite → test data → tests → code → PR
+line with human gates. See [`.adlc/README.md`](.adlc/README.md).
+
+```bash
+npm run adlc:status    # where every intent stands and who owns the next step
+npm run adlc:replay    # replay test-data recipes into playwright/.fixtures (API must be up)
+npm run adlc:check     # suite lint + suite-to-test traceability
+```
+
+Run `npm run adlc:replay` once before `npm test`, because some specs read recipe fixtures.
 
 ## Test Data
 

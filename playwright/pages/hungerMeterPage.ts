@@ -26,8 +26,13 @@ export class HungerMeterPage {
   }
 
   async addToCart(productId: string): Promise<void> {
-    await this.resultCard(productId).getByTestId("add-to-cart").click();
+    await this.clickAddToCart(productId);
     await this.page.getByTestId("customizer-add-to-cart").click();
+  }
+
+  /** Just the card's add button — what happens next depends on gates (e.g. location). */
+  async clickAddToCart(productId: string): Promise<void> {
+    await this.resultCard(productId).getByTestId("add-to-cart").click();
   }
 
   /** Focuses the thumb and drives it by keyboard — robust regardless of pixel geometry. */

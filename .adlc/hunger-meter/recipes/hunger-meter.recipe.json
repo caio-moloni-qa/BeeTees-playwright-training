@@ -1,0 +1,27 @@
+{
+  "intent": "hunger-meter",
+  "story": "hunger-meter",
+  "recordedAt": "2026-12-06",
+  "description": "Proves the precondition for every HM scenario: the API is up and the live catalog has priced products with numeric calories. Captures the catalog size so tests derive the bucket size (BR-3) instead of hardcoding it. Read-only: no writes, so replay needs no approval.",
+  "baseUrl": "http://localhost:3001",
+  "steps": [
+    {
+      "id": "api-up",
+      "call": "GET /api/health",
+      "expect": { "status": 200, "checks": [{ "path": "ok", "equals": true }] }
+    },
+    {
+      "id": "catalog-has-calories",
+      "call": "GET /api/content",
+      "expect": {
+        "status": 200,
+        "checks": [
+          { "path": "products.length", "gte": 4 },
+          { "path": "products[*].id", "type": "string" },
+          { "path": "products[*].caloriesKcal", "type": "number" }
+        ]
+      },
+      "capture": { "catalogSize": "products.length" }
+    }
+  ]
+}

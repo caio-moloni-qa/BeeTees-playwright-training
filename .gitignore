@@ -6,3 +6,5 @@ dist
 playwright-report
 test-results/
 demos/
+# ADLC fixture store (captured by recipe replay; never committed)
+playwright/.fixtures/
