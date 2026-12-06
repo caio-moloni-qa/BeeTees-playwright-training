@@ -383,13 +383,15 @@ switch (cmd) {
       for (const e of lint.errors) console.log(`  ✗ ${e}`);
       if (lint.errors.length || (enforce && trace.errors.length)) failed = true;
     }
-    process.exit(failed ? 1 : 0);
+    process.exitCode = failed ? 1 : 0;
+    break;
   }
   case "replay": {
     const list = !a1 || a1 === "--all" ? slugs() : [a1];
     let allOk = true;
     for (const s of list) allOk = (await replay(s)) && allOk;
-    process.exit(allOk ? 0 : 1);
+    process.exitCode = allOk ? 0 : 1; // exitCode, not exit(): lets open fetch sockets close (Windows libuv assert)
+    break;
   }
   default:
     console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0]);
