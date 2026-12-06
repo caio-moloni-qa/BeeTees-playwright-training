@@ -16,7 +16,8 @@ export class CheckoutPage {
 
   constructor(private readonly page: Page) {
     this.pageRoot = page.getByTestId("checkout-page");
-    this.title = this.pageRoot.getByRole("heading");
+    // The page title is the only h2; section headings (Your details, Payment, …) are h6.
+    this.title = this.pageRoot.getByRole("heading", { level: 2 });
     this.backToShop = page.getByTestId("back-to-shop");
     this.name = page.getByTestId("checkout-name");
     this.email = page.getByTestId("checkout-email");
