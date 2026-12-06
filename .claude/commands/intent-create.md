@@ -19,9 +19,12 @@ Request: $ARGUMENTS
    from the ACs. It writes `.adlc/<slug>/early-scenarios.md`. That doesn't block anything and
    isn't the acceptance suite.
 5. If anything needs a PO decision, list it in the intent under `## Open questions for the PO`
-   (`Q-n`, each with lettered options and what each option changes in the plan). Once the
-   intent is in a PR, **post each intent's open questions as a PR comment** with
-   `gh pr comment <n> --body-file <file>` (one comment per intent, so each gets its own
-   thread, with absolute GitHub links). Write the answers back into `intent.md` when they come.
-6. Stop. Show `node .adlc/scripts/adlc.mjs status <slug>` and tell the user that the PO signs
+   (`Q-n`, each with lettered options and what each option changes in the plan).
+6. **Mirror the intent as a GitHub issue** with `gh issue create --label adlc:intent`. The
+   body holds the problem, outcome, ACs, a link to `intent.md` as the source of truth, and the
+   ADLC checklist (see issues #14–#17). Write the issue link into the intent's `## Links`.
+   **Post the open questions as the issue's first comment.** The discussion happens there, and
+   the answers are written back into `intent.md`. If the intent is also in a PR, link the issue
+   from the PR.
+7. Stop. Show `node .adlc/scripts/adlc.mjs status <slug>` and tell the user that the PO signs
    off with `npm run adlc -- approve <slug> intent` **in their own terminal**. You never run it.
