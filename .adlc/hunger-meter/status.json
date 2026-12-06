@@ -1,0 +1,32 @@
+{
+  "slug": "hunger-meter",
+  "title": "Hunger meter",
+  "createdAt": "2026-12-06T16:02:16.545Z",
+  "gates": {
+    "intent": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T16:13:14.630Z",
+      "hash": "ac2e7d418fe02b8c"
+    },
+    "plan": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T16:15:44.911Z",
+      "hash": "b3efd6d78bcedf93"
+    },
+    "suite": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T16:15:51.604Z",
+      "hash": "c95e9754868e0f91"
+    },
+    "code": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T16:16:59.391Z",
+      "commit": "e91d69d"
+    },
+    "tests": {
+      "by": "Caio Moloni",
+      "at": "2026-12-06T16:18:47.158Z",
+      "commit": "e91d69d"
+    }
+  }
+}

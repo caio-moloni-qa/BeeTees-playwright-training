@@ -16,7 +16,11 @@
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
     "test:report": "playwright show-report",
-    "demo:guest-checkout-br": "playwright test --project=demo playwright/Demo/guest-checkout-br.demo.ts"
+    "demo:guest-checkout-br": "playwright test --project=demo playwright/Demo/guest-checkout-br.demo.ts",
+    "adlc": "node .adlc/scripts/adlc.mjs",
+    "adlc:status": "node .adlc/scripts/adlc.mjs status",
+    "adlc:check": "node .adlc/scripts/adlc.mjs check --all",
+    "adlc:replay": "node .adlc/scripts/adlc.mjs replay --all"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

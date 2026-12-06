@@ -1,0 +1,139 @@
+# ADLC stages 7–8. Deterministic: no AI runs here.
+#   gates     — every intent touched by the PR has fresh human approvals (harness, .adlc/)
+#   validate  — build + suite lint/traceability + recipe replay + Playwright on a real Postgres
+#   publish   — on merge to master: version the app bundle and the acceptance-test bundle together
+name: PR validation
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: pr-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04   # pinned: Playwright 1.59 installs OS deps only for Ubuntu 20.04/22.04/24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Human gates are approved and fresh for every intent this PR touches
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          slugs=$(git diff --name-only "$base"...HEAD -- .adlc | awk -F/ 'NF>2 && $2!="scripts" && $2!="templates" && $2!="setup" {print $2}' | sort -u)
+          if [ -z "$slugs" ]; then echo "No ADLC intents touched."; exit 0; fi
+          failed=0
+          for s in $slugs; do
+            node .adlc/scripts/adlc.mjs status "$s"
+            for g in intent plan suite tests code; do
+              node .adlc/scripts/adlc.mjs require "$s" "$g" || failed=1
+            done
+          done
+          exit $failed
+
+  validate:
+    runs-on: ubuntu-24.04   # pinned: Playwright 1.59 installs OS deps only for Ubuntu 20.04/22.04/24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: beetee_dev
+          POSTGRES_USER: beetee
+          POSTGRES_PASSWORD: beetee_dev_password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U beetee -d beetee_dev"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://beetee:beetee_dev_password@localhost:5432/beetee_dev
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Build (typecheck + bundle)
+        run: npm run build
+
+      - name: Acceptance suites — lint and suite↔test traceability
+        run: node .adlc/scripts/adlc.mjs check --all
+
+      - name: Database — migrate and seed
+        run: npm run db:setup
+
+      - name: Install Playwright Chromium
+        run: |
+          grep PRETTY_NAME /etc/os-release
+          npx playwright --version
+          npx playwright install --with-deps chromium
+
+      - name: Start API + web
+        run: |
+          nohup npm run dev:all > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3001/api/health >/dev/null && curl -sf http://localhost:5173 >/dev/null && exit 0
+            sleep 2
+          done
+          cat app.log; exit 1
+
+      - name: Test data — replay recipes into the fixture store
+        run: node .adlc/scripts/adlc.mjs replay --all
+
+      - name: Playwright
+        run: npx playwright test --project=chromium
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.run_number }}
+          path: |
+            playwright-report/
+            app.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: validate
+    runs-on: ubuntu-24.04   # pinned: Playwright 1.59 installs OS deps only for Ubuntu 20.04/22.04/24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Compute version
+        id: v
+        run: |
+          base=$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')")
+          echo "version=${base}.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+      - run: npm run build
+      - name: Publish app bundle ${{ steps.v.outputs.version }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: beetee-app-${{ steps.v.outputs.version }}
+          path: dist/
+      - name: Publish acceptance-test bundle ${{ steps.v.outputs.version }} (same version as the app)
+        uses: actions/upload-artifact@v4
+        with:
+          name: beetee-acceptance-tests-${{ steps.v.outputs.version }}
+          path: |
+            playwright/
+            playwright.config.ts
+            package.json
+            package-lock.json
+            .adlc/

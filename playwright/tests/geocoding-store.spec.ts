@@ -37,12 +37,24 @@ test.describe("Address Geocoding & Store Resolution", () => {
     await expect(app.location.state).not.toBeEmpty();
   });
 
-  test("Lookup button is disabled while request is in flight", async ({ app }) => {
+  test("Lookup button is disabled while request is in flight", async ({ app, page }) => {
+    // Hold the geocode response open so "in flight" is a state we control, not a race
+    // against how fast ViaCEP/Nominatim answers.
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/geocode**", async (route) => {
+      await held;
+      await route.continue();
+    });
+
     await app.header.openLocation();
     await app.location.beginLookup(ZIPS.saoPaulo.zip, "BR");
 
     await expect(app.location.lookup).toBeDisabled();
     await expect(app.location.lookupProgress).toBeVisible();
+
+    release();
+    await expect(app.location.lookup).toBeEnabled({ timeout: 20_000 });
   });
 
   test("Complement field value is preserved after lookup", async ({ app }) => {
