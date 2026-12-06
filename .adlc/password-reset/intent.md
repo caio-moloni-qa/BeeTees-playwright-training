@@ -26,8 +26,11 @@ password myself, without contacting support.
 - **BR-3** A link can be used only once. Using it again is treated as invalid.
 - **BR-4** The new password follows the same minimum rule as sign-up (8 characters or more).
 - **BR-5** *Training environment note:* there is no real email service, so the reset token is
-  shown on screen, clearly labelled as a development and testing shortcut. This must not exist
-  in production.
+  delivered to a **dev-only outbox**, never shown on the reset screens or returned by the reset
+  API. The outbox exists only when development routes are explicitly enabled, and it must never
+  be enabled in production. *(Revised 2026-12-06 by Q-1 = b.)*
+- **BR-6** A successful reset signs the user out of every session. *(Added 2026-12-06 by
+  Q-2 = yes.)*
 
 ## Acceptance criteria
 
@@ -50,7 +53,10 @@ password myself, without contacting support.
 - A security notification telling the user their password changed.
 - History or audit of reset attempts.
 
-## Open questions for the PO (decide before the plan gate)
+## PO decisions (were open questions; confirmed at the plan gate, 2026-12-06)
+
+> **Q-1 → (b)** The token never appears in the UI. It goes to a dev-only outbox (BR-5 revised).
+> **Q-2 → yes** A reset signs the user out everywhere (BR-6).
 
 - **Q-1 BR-5 contradicts BR-1 and AC-2.** If the token is shown only when the account exists,
   the screen itself reveals which emails are registered. PR #7's code says as much in a comment.

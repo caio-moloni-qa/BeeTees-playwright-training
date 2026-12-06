@@ -51,7 +51,10 @@ and I want to know right away when the code isn't valid for my cart.
 - Per-customer or per-account usage limits.
 - Combining more than one code in the same order.
 
-## Open questions for the PO (decide before the plan gate)
+## PO decisions (were open questions; confirmed at the plan gate, 2026-12-06)
+
+> **Q-1 → (b)** The server recomputes the order total from database prices, re-validates the
+> code and stores it. The client total is ignored. Tip stays based on the pre-discount subtotal.
 
 - **Q-1 Who enforces the discount?** Today `POST /api/orders` stores the `totalUsd` the browser
   sends. That is already true on `master`, before this feature. With codes validated only in the
