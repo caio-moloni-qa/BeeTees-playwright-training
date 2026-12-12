@@ -206,6 +206,7 @@
     "priceUsd": 2.99,
     "caloriesKcal": 180,
     "spicy": false,
+    "dietary": ["vegetarian", "lactose_free", "gluten_free"],
     "translations": {
       "en-US": {
         "name": "Doctor BT",
@@ -226,6 +227,7 @@
     "priceUsd": 2.99,
     "caloriesKcal": 140,
     "spicy": false,
+    "dietary": ["vegetarian", "lactose_free", "gluten_free"],
     "translations": {
       "en-US": {
         "name": "Guaraná",
@@ -246,6 +248,7 @@
     "priceUsd": 3.49,
     "caloriesKcal": 360,
     "spicy": false,
+    "dietary": ["vegetarian", "lactose_free", "gluten_free"],
     "translations": {
       "en-US": {
         "name": "Plain BT French Fries",
@@ -266,6 +269,7 @@
     "priceUsd": 3.99,
     "caloriesKcal": 390,
     "spicy": false,
+    "dietary": ["vegetarian", "lactose_free", "gluten_free"],
     "translations": {
       "en-US": {
         "name": "BT Fries — Lemon Pepper",
@@ -286,6 +290,7 @@
     "priceUsd": 4.49,
     "caloriesKcal": 520,
     "spicy": false,
+    "dietary": ["vegetarian"],
     "translations": {
       "en-US": {
         "name": "Chocolate Milkshake",
@@ -306,6 +311,7 @@
     "priceUsd": 4.49,
     "caloriesKcal": 480,
     "spicy": false,
+    "dietary": ["vegetarian"],
     "translations": {
       "en-US": {
         "name": "Strawberry Milkshake",
