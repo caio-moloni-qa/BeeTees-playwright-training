@@ -1,4 +1,5 @@
 import { test, expect } from "../helpers/fixtures";
+import { ZIPS } from "../data/testData";
 
 // Developer test plan: .adlc/allergen-filter/implementation-plan.md, slices 3-4 (DT-09..DT-11).
 // The acceptance suite (allergen-filter.spec.ts, @AL-xx) covers each rule; these are the
@@ -50,4 +51,22 @@ test("DT-10 empty state with Clear filters resets everything, and a reload forge
   await app.reloadToMenu();
   await expect(app.menu.productCards).toHaveCount(16);
   await expect(app.menu.dietaryFilterButton("vegetarian")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("DT-11 cards show one badge per declared restriction, in Portuguese for a BR session, and the spicy badge is untouched", async ({
+  app,
+  page,
+}) => {
+  const saved = await page.request.post("/api/delivery", {
+    data: { zipCode: ZIPS.saoPaulo.zip, countryCode: ZIPS.saoPaulo.country },
+  });
+  expect(saved.ok()).toBeTruthy();
+  await app.gotoMenu();
+
+  await expect(app.menu.dietaryBadges("doctor-bt")).toHaveText(["Vegetariano", "Sem lactose", "Sem glúten"]);
+  await expect(app.menu.dietaryBadges("fries-plain")).toHaveCount(3);
+  await expect(app.menu.dietaryBadges("milkshake-chocolate")).toHaveText(["Vegetariano"]);
+  await expect(app.menu.dietaryBadges("cheeseburguer")).toHaveCount(0);
+  await expect(app.menu.productBadge("cheeseburguer")).toHaveCount(0);
+  await expect(app.menu.productBadge("doctor-bt")).toHaveCount(0);
 });
