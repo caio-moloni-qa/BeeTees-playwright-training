@@ -28,6 +28,10 @@ restrições, para encontrar rápido o que posso comer.
   resultado é a interseção dos três.
 - **BR-4** O card de cada produto mostra um selo para cada restrição que ele atende.
 - **BR-5** A seleção não é lembrada: recarregar a página volta para o cardápio completo.
+- **BR-6** Produto sem a informação de uma restrição conta como **não atende** a ela: não
+  ganha o selo e não passa no filtro dela. Na dúvida, o produto fica de fora (Q-1).
+- **BR-7** Combo é um produto como os outros: declara as próprias restrições nos dados do
+  cardápio. Elas não são calculadas a partir dos itens do combo (Q-2).
 
 ## Critérios de aceite
 
@@ -50,7 +54,14 @@ restrições, para encontrar rápido o que posso comer.
 - Filtro de restrições dentro do medidor de fome.
 - Lembrar as restrições do cliente entre visitas.
 
-## Perguntas para o PO (decidir antes do portão do plano)
+## Decisões do PO (eram perguntas abertas; decididas em 2026-12-12)
+
+> **Q-1 → (a), o lado seguro.** Sem informação = não atende. Com uma restrição marcada, o
+> produto sai do resultado; sem restrição marcada, aparece normalmente, sem selo. Vira a BR-6.
+
+> **Q-2 → cadastrado no próprio combo.** Hoje o modelo não liga o combo aos itens que o compõem
+> (`database/seeds/products.json`), e calcular exigiria uma relação nova, fora do porte deste
+> exercício. Vira a BR-7.
 
 - **Q-1 Produto sem informação.** Se um produto ainda não tem as restrições cadastradas, ele
   (a) aparece como "não atende" a nenhuma, o lado seguro, ou (b) some do cardápio enquanto

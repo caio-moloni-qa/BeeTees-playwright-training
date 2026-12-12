@@ -2,5 +2,26 @@
   "slug": "allergen-filter",
   "title": "Filtro de restrições alimentares",
   "createdAt": "2026-12-06T19:44:13.647Z",
-  "gates": {}
+  "gates": {
+    "intent": {
+      "by": "Caio Moloni",
+      "at": "2026-12-12T18:26:59.059Z",
+      "hash": "32c40bb039d69eb3"
+    },
+    "plan": {
+      "by": "Caio Moloni",
+      "at": "2026-12-12T18:37:29.180Z",
+      "hash": "3326b49ea47d2614"
+    },
+    "suite": {
+      "by": "Caio Moloni",
+      "at": "2026-12-12T18:49:18.741Z",
+      "hash": "96e156f312d4b15d"
+    },
+    "tests": {
+      "by": "Caio Moloni",
+      "at": "2026-12-12T19:06:41.747Z",
+      "commit": "d5a77db"
+    }
+  }
 }
