@@ -46,11 +46,11 @@ const totalProducts = () => adlcFixture<number>("allergen-filter", "totalProduct
 /** The grid shows exactly these products: same count, each one visible. */
 async function expectExactly(app: App, ids: readonly string[]) {
   await expect(app.menu.productCards).toHaveCount(ids.length);
-  for (const id of ids) await expect(app.menu.productCard(id)).toBeVisible();
+  for (const id of ids) await expect(app.menu.cardFor(id)).toBeVisible();
 }
 
 async function expectNoneShown(app: App, ids: readonly string[]) {
-  for (const id of ids) await expect(app.menu.productCard(id)).toHaveCount(0);
+  for (const id of ids) await expect(app.menu.cardFor(id)).toHaveCount(0);
 }
 
 async function expectBadges(app: App, id: string, tags: readonly DietaryTag[], labels = EN.label) {
@@ -152,7 +152,7 @@ test.describe("Dietary restriction filter", () => {
 
     await expect(app.menu.productCards).toHaveCount(totalProducts());
     for (const id of [P.cheeseburguer, P.packTenders]) {
-      await expect(app.menu.productCard(id)).toBeVisible();
+      await expect(app.menu.cardFor(id)).toBeVisible();
       await expect(app.menu.dietaryBadges(id)).toHaveCount(0);
     }
   });
@@ -294,7 +294,7 @@ test.describe("Dietary restriction filter", () => {
 
     await app.menu.setDietary("gluten_free", true);
 
-    await expect(app.menu.productCard(P.cheeseburguer)).toBeVisible();
+    await expect(app.menu.cardFor(P.cheeseburguer)).toBeVisible();
     await expectBadges(app, P.cheeseburguer, ["gluten_free"]);
   });
 
@@ -344,6 +344,6 @@ test.describe("Dietary restriction filter", () => {
     await expectNoneShown(app, [P.comboTendersDrink]);
 
     await app.menu.selectOnlyDietary();
-    for (const id of malformed) await expect(app.menu.productCard(id)).toBeVisible();
+    for (const id of malformed) await expect(app.menu.cardFor(id)).toBeVisible();
   });
 });

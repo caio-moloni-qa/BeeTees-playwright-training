@@ -70,6 +70,14 @@ export class MenuPage {
     return this.productCard(productId).locator(".product-card__badge");
   }
 
+  /**
+   * The card element only. `productCard(id)` also matches the card's add-to-cart button (it
+   * carries the same data-product-id), which breaks strict-mode assertions like toBeVisible.
+   */
+  cardFor(productId: string): Locator {
+    return this.productGrid.locator(`.product-card[data-product-id="${productId}"]`);
+  }
+
   // ADLC allergen-filter: test ids and classes fixed in .adlc/allergen-filter/implementation-plan.md
   get dietaryFilter(): Locator {
     return this.page.getByTestId("menu-dietary-filter");
