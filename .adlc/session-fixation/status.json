@@ -1,0 +1,6 @@
+{
+  "slug": "session-fixation",
+  "title": "Nova sessão a cada login",
+  "createdAt": "2026-12-06T19:44:13.814Z",
+  "gates": {}
+}

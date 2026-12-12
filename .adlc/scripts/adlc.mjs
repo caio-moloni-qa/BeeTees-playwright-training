@@ -382,6 +382,12 @@ switch (cmd) {
     for (const s of list) {
       const st = load(s);
       const enforce = ok(s, st, "suite");
+      // An intent before stage 3 has no suite yet; that's normal, not a lint error. A suite that
+      // was approved and then went missing still fails below (its gate is stale, the lint errors).
+      if (!has(s, `${s}.feature`) && gateState(s, st, "suite") === "pending") {
+        console.log(`\n${s}  (no acceptance suite yet → stage 3: /qe-step ${s})`);
+        continue;
+      }
       const lint = lintSuite(s);
       const trace = has(s, `${s}.feature`) ? traceability(s) : { rows: [], errors: [] };
       console.log(`\n${s}  (suite ${gateState(s, st, "suite")}${enforce ? " → traceability enforced" : " → traceability advisory"})`);
