@@ -1,11 +1,19 @@
 import type { DietaryTag, Product } from "../types/product";
 import type { MenuFilter } from "../stores/uiStore";
+import type { TranslationKey } from "../i18n/locale";
 
 // ADLC allergen-filter: the single source for both the filter (BR-2, BR-3) and the badges
 // (BR-4), so the two can never disagree (hazard H-4).
 
 /** Canonical order: badges are always shown vegetarian → lactose free → gluten free. */
 export const DIETARY_TAGS: readonly DietaryTag[] = ["vegetarian", "lactose_free", "gluten_free"];
+
+/** Label shared by the filter toggle and the card badge of each restriction. */
+export const DIETARY_LABEL_KEY: Record<DietaryTag, TranslationKey> = {
+  vegetarian: "dietaryVegetarian",
+  lactose_free: "dietaryLactoseFree",
+  gluten_free: "dietaryGlutenFree",
+};
 
 export type MenuFilters = { category: MenuFilter; search: string; dietary: readonly DietaryTag[] };
 

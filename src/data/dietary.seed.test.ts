@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
+import seedProducts from "../../database/seeds/products.json";
 import { DIETARY_TAGS } from "./dietary";
 
 // Developer test plan for .adlc/allergen-filter/implementation-plan.md (DT-07): invariants of
@@ -8,9 +7,7 @@ import { DIETARY_TAGS } from "./dietary";
 
 type SeedProduct = { id: string; category: string; dietary?: unknown };
 
-const seed = JSON.parse(
-  readFileSync(path.resolve(process.cwd(), "database", "seeds", "products.json"), "utf8"),
-) as SeedProduct[];
+const seed = seedProducts as SeedProduct[];
 
 const tagged = (...tags: string[]) =>
   seed

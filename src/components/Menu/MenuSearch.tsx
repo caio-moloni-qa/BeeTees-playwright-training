@@ -11,6 +11,14 @@ export function MenuSearch() {
   const [open, setOpen] = useState(searchQuery.length > 0);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  // "Clear filters" empties the search from outside: close the field then. While the customer
+  // is typing, the input has focus, so deleting the text by hand keeps it open.
+  useEffect(() => {
+    if (open && searchQuery === "" && document.activeElement !== inputRef.current) {
+      setOpen(false);
+    }
+  }, [searchQuery]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (open) {
       window.requestAnimationFrame(() => inputRef.current?.focus());
