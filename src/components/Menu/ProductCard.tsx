@@ -25,6 +25,7 @@ import {
   t,
 } from "../../i18n/locale";
 import type { Product } from "../../types/product";
+import { DIETARY_LABEL_KEY, dietaryBadges } from "../../data/dietary";
 
 type Props = {
   product: Product;
@@ -40,6 +41,8 @@ export function ProductCard({ product }: Props) {
   const setPendingAddProductId = useUiStore((s) => s.setPendingAddProductId);
   const openCustomizer = useUiStore((s) => s.openCustomizer);
   const name = productName(product);
+  // Same source as the filter, so a badge never disagrees with it (H-4).
+  const badges = dietaryBadges(product);
   const caloriesPercent = Math.min(
     100,
     Math.round((product.caloriesKcal / CALORIE_METER_MAX) * 100)
@@ -114,6 +117,22 @@ export function ProductCard({ product }: Props) {
           >
             {name}
           </Typography>
+          {badges.length > 0 && (
+            <Stack direction="row" spacing={0.75} sx={{ flexWrap: "wrap", rowGap: 0.75 }}>
+              {badges.map((tag) => (
+                <Chip
+                  key={tag}
+                  // Not "product-card__badge": that class is the spicy badge in existing specs.
+                  className="product-card__dietary-badge"
+                  data-testid={`dietary-badge-${tag}`}
+                  label={t(DIETARY_LABEL_KEY[tag])}
+                  size="small"
+                  variant="outlined"
+                  sx={{ fontWeight: 700, color: "#5fbf7a", borderColor: "rgba(95, 191, 122, 0.55)" }}
+                />
+              ))}
+            </Stack>
+          )}
           <Typography className="product-card__desc" variant="body2" color="text.secondary">
             {localizedProductDescription(product)}
           </Typography>

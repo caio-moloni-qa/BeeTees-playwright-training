@@ -17,6 +17,11 @@ CREATE TABLE IF NOT EXISTS products (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- ADLC allergen-filter: restrictions a product meets. Empty = meets none (BR-6); unknown values
+-- are rejected so a typo fails the seed loudly (H-2).
+ALTER TABLE products ADD COLUMN IF NOT EXISTS dietary_tags text[] NOT NULL DEFAULT '{}'
+  CHECK (dietary_tags <@ ARRAY['vegetarian', 'lactose_free', 'gluten_free']::text[]);
+
 CREATE TABLE IF NOT EXISTS product_translations (
   product_id text NOT NULL REFERENCES products(id) ON DELETE CASCADE,
   locale text NOT NULL,

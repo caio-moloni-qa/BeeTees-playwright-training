@@ -204,6 +204,7 @@ Sessions use `bt_sid` HttpOnly cookie + in-memory server `Map`.
 - Localized product names/descriptions and UI copy
 - Promo carousel
 - Menu category filter and search
+- Dietary restriction filter (vegetarian, lactose free, gluten free) combined with category and search, with a badge per restriction on each card; products without dietary info never match
 - Product spicy badges and calories meter
 - "Feeling hungry?" meter on its own screen — picks 4 items from the catalog by calorie quartile, from a little hungry to starving
 - Guest checkout flow
@@ -221,6 +222,7 @@ src/App.tsx
 |-- MenuPage
 |   |-- PromoBanner
 |   |-- CategoryFilter
+|   |-- DietaryFilter
 |   |-- HungerButton
 |   |-- MenuSearch
 |   `-- ProductCard
@@ -240,7 +242,7 @@ State stores:
 
 | Store | Role |
 |---|---|
-| `uiStore` | view, filter, search, toast, spinner, localeVersion |
+| `uiStore` | view, filter, search, dietary restrictions, toast, spinner, localeVersion |
 | `cartStore` | cart lines, quantities, drawer state |
 | `authStore` | authenticated user, previous orders, reorder prompt state |
 | `locationStore` | delivery fields, lookup state, panel state |
@@ -279,6 +281,7 @@ Specs:
 | `dynamic-translation.spec.ts` | EN/PT locale behavior |
 | `hunger-meter.spec.ts` | Hunger meter levels, calorie-quartile picks, add to cart (ADLC: `.adlc/hunger-meter/`) |
 | `promo-codes.spec.ts`, `api/promo-codes.*.spec.ts` | Checkout promo codes; server-side pricing (ADLC: `.adlc/promo-codes/`) |
+| `allergen-filter.spec.ts`, `allergen-filter.dt.spec.ts`, `api/allergen-filter.*.spec.ts` | Dietary restriction filter, badges, empty state, malformed data (ADLC: `.adlc/allergen-filter/`) |
 | `password-reset.spec.ts`, `api/password-reset.api.spec.ts` | Forgot/reset password, token rules, sign-out everywhere; needs `ADLC_DEV_ROUTES=1` (ADLC: `.adlc/password-reset/`) |
 
 Playwright config:

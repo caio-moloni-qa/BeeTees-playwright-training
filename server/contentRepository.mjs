@@ -1,4 +1,5 @@
 import pg from "pg";
+import { normalizeDietaryTags } from "./dietaryTags.mjs";
 
 const { Pool } = pg;
 
@@ -25,6 +26,7 @@ export async function loadContent() {
             p.calories_kcal,
             p.spicy,
             p.sort_order,
+            p.dietary_tags,
             pt.locale,
             pt.name,
             pt.short_name,
@@ -59,6 +61,7 @@ export async function loadContent() {
         caloriesKcal: Number(row.calories_kcal),
         category: row.category,
         spicy: Boolean(row.spicy),
+        dietary: normalizeDietaryTags(row.dietary_tags),
         translations: {},
       });
     }

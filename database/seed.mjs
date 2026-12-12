@@ -56,9 +56,9 @@ try {
     await client.query(
       `
         INSERT INTO products (
-          id, category, image_src, price_usd, calories_kcal, spicy, sort_order
+          id, category, image_src, price_usd, calories_kcal, spicy, sort_order, dietary_tags
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         ON CONFLICT (id)
         DO UPDATE SET
           category = EXCLUDED.category,
@@ -67,6 +67,7 @@ try {
           calories_kcal = EXCLUDED.calories_kcal,
           spicy = EXCLUDED.spicy,
           sort_order = EXCLUDED.sort_order,
+          dietary_tags = EXCLUDED.dietary_tags,
           updated_at = now()
       `,
       [
@@ -77,6 +78,8 @@ try {
         product.caloriesKcal,
         product.spicy,
         index,
+        // An omitted key means the product meets no restriction (BR-6).
+        product.dietary ?? [],
       ]
     );
 

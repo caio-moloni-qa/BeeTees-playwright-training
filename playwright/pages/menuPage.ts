@@ -1,6 +1,9 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import type { MenuFilter } from "../../src/stores/uiStore";
 import { Header } from "./header";
+
+export const DIETARY_TAGS = ["vegetarian", "lactose_free", "gluten_free"] as const;
+export type DietaryTag = (typeof DIETARY_TAGS)[number];
 
 export class MenuPage {
   readonly header: Header;
@@ -65,6 +68,52 @@ export class MenuPage {
 
   productBadge(productId: string): Locator {
     return this.productCard(productId).locator(".product-card__badge");
+  }
+
+  /**
+   * The card element only. `productCard(id)` also matches the card's add-to-cart button (it
+   * carries the same data-product-id), which breaks strict-mode assertions like toBeVisible.
+   */
+  cardFor(productId: string): Locator {
+    return this.productGrid.locator(`.product-card[data-product-id="${productId}"]`);
+  }
+
+  // ADLC allergen-filter: test ids and classes fixed in .adlc/allergen-filter/implementation-plan.md
+  get dietaryFilter(): Locator {
+    return this.page.getByTestId("menu-dietary-filter");
+  }
+
+  dietaryFilterButton(tag: DietaryTag): Locator {
+    return this.page.getByTestId(`menu-dietary-filter-${tag}`);
+  }
+
+  /** Turns the restriction on or off, whatever its current state. */
+  async setDietary(tag: DietaryTag, on: boolean): Promise<void> {
+    const button = this.dietaryFilterButton(tag);
+    await expect(button, `restriction option "${tag}" is not on the menu`).toBeVisible();
+    if (((await button.getAttribute("aria-pressed")) === "true") !== on) await button.click();
+  }
+
+  /** Leaves exactly the given restrictions selected (none for an empty list). */
+  async selectOnlyDietary(...tags: DietaryTag[]): Promise<void> {
+    for (const tag of DIETARY_TAGS) await this.setDietary(tag, tags.includes(tag));
+  }
+
+  /** Restriction badges on one card. Not `.product-card__badge`, which is the spicy badge. */
+  dietaryBadges(productId: string): Locator {
+    return this.productCard(productId).locator(".product-card__dietary-badge");
+  }
+
+  dietaryBadge(productId: string, tag: DietaryTag): Locator {
+    return this.productCard(productId).getByTestId(`dietary-badge-${tag}`);
+  }
+
+  get allDietaryBadges(): Locator {
+    return this.productGrid.locator(".product-card__dietary-badge");
+  }
+
+  get clearFiltersButton(): Locator {
+    return this.page.getByTestId("menu-clear-filters");
   }
 
   promoSlide(promoId: string): Locator {

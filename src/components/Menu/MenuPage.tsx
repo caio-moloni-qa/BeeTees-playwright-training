@@ -1,9 +1,11 @@
 import { useMemo } from "react";
-import { Box, Container, Typography } from "@mui/material";
+import { Box, Button, Container, Typography } from "@mui/material";
 import { products } from "../../data/products";
+import { filterMenu } from "../../data/dietary";
 import { useUiStore } from "../../stores/uiStore";
 import { Header } from "../Header/Header";
 import { CategoryFilter } from "./CategoryFilter";
+import { DietaryFilter } from "./DietaryFilter";
 import { HungerButton } from "./HungerButton";
 import { MenuSearch } from "./MenuSearch";
 import { ProductCard } from "./ProductCard";
@@ -14,22 +16,22 @@ import { localizedProductDescription, productName, t } from "../../i18n/locale";
 export function MenuPage() {
   const activeFilter = useUiStore((s) => s.menuFilter);
   const search = useUiStore((s) => s.menuSearch);
+  const dietary = useUiStore((s) => s.menuDietary);
+  const clearMenuFilters = useUiStore((s) => s.clearMenuFilters);
   const localeVersion = useUiStore((s) => s.localeVersion);
 
-  const filtered = useMemo(() => {
-    const byCategory =
-      activeFilter === "all"
-        ? products
-        : products.filter((p) => p.category === activeFilter);
-    if (!search) {
-      return byCategory;
-    }
-    return byCategory.filter(
-      (p) =>
-        productName(p).toLowerCase().includes(search) ||
-        localizedProductDescription(p).toLowerCase().includes(search)
-    );
-  }, [activeFilter, search, localeVersion]);
+  // Category ∩ search ∩ restrictions (BR-3), in one pure function shared with the badges.
+  const filtered = useMemo(
+    () =>
+      filterMenu(
+        products,
+        { category: activeFilter, search, dietary },
+        (p) =>
+          `${productName(p).toLowerCase()}\n${localizedProductDescription(p).toLowerCase()}`
+      ),
+    [activeFilter, search, dietary, localeVersion]
+  );
+  const anyFilterActive = activeFilter !== "all" || search !== "" || dietary.length > 0;
 
   return (
     <>
@@ -55,6 +57,7 @@ export function MenuPage() {
           }}
         >
           <CategoryFilter />
+          <DietaryFilter />
           <HungerButton />
         </Box>
         <MenuSearch />
@@ -77,13 +80,22 @@ export function MenuPage() {
           ))}
         </Box>
         {filtered.length === 0 && (
-          <Typography
-            variant="body1"
-            color="text.secondary"
-            sx={{ mt: 4, textAlign: "center" }}
-          >
-            {t("menuNoItems")}
-          </Typography>
+          <Box sx={{ mt: 4, textAlign: "center" }}>
+            <Typography variant="body1" color="text.secondary">
+              {t(anyFilterActive ? "menuNoItemsFiltered" : "menuNoItems")}
+            </Typography>
+            {anyFilterActive && (
+              <Button
+                variant="outlined"
+                color="primary"
+                onClick={clearMenuFilters}
+                data-testid="menu-clear-filters"
+                sx={{ mt: 2 }}
+              >
+                {t("menuClearFilters")}
+              </Button>
+            )}
+          </Box>
         )}
       </Container>
     </>

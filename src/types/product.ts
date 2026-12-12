@@ -2,6 +2,9 @@ import type { Locale } from "../i18n/locale";
 
 export type ProductCategory = "burger" | "tenders" | "combo" | "drink" | "side";
 
+/** Dietary restrictions a product can declare (ADLC allergen-filter, BR-1). */
+export type DietaryTag = "vegetarian" | "lactose_free" | "gluten_free";
+
 export type ProductTranslation = {
   name: string;
   shortName: string;
@@ -21,5 +24,10 @@ export type Product = {
   caloriesKcal: number;
   category: ProductCategory;
   spicy: boolean;
+  /**
+   * Restrictions this product meets. Optional on purpose: absent, null or malformed data
+   * means "meets none" (BR-6), and the code must handle that.
+   */
+  dietary?: DietaryTag[] | null;
   translations?: Partial<Record<Locale, ProductTranslation>>;
 };

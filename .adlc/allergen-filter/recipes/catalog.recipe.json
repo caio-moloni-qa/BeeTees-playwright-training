@@ -1,0 +1,37 @@
+{
+  "intent": "allergen-filter",
+  "story": "catalog",
+  "recordedAt": "2026-12-12",
+  "description": "Precondition for every AL scenario: the API is up and serves the seeded catalog, including the products the suite names (drinks, fries, milkshakes as dietary examples; cheeseburguer, pack-tenders and combo-tenders-drink as products without dietary info). Captures totalProducts so 'every product in the catalog' is not hardcoded. Read-only: no writes, so replay needs no approval. The per-tag sets (Vegetarian 6, Vegetarian + Lactose free 4, Gluten free 4) are NOT checked here: the replay path language cannot filter by tag, and the `dietary` field only exists after slice 2. They are proven by DT-07 (seed invariants), DT-08 and AL-15 (API), and AL-09 reads them from /api/content. Per-session state (AL-14 Brazilian delivery) and intercepted catalogs (AL-16, AL-18) are set up inside each test, not here.",
+  "baseUrl": "http://localhost:3001",
+  "steps": [
+    {
+      "id": "api-up",
+      "call": "GET /api/health",
+      "expect": { "status": 200, "checks": [{ "path": "ok", "equals": true }] }
+    },
+    {
+      "id": "catalog-has-named-products",
+      "call": "GET /api/content",
+      "expect": {
+        "status": 200,
+        "checks": [
+          { "path": "products.length", "gte": 10 },
+          { "path": "products[*].id", "type": "string" },
+          { "path": "products[*].category", "type": "string" },
+          { "path": "products[id=doctor-bt].category", "equals": "drink" },
+          { "path": "products[id=guarana].category", "equals": "drink" },
+          { "path": "products[id=fries-plain].category", "equals": "side" },
+          { "path": "products[id=fries-lemon-pepper].category", "equals": "side" },
+          { "path": "products[id=milkshake-chocolate].category", "equals": "side" },
+          { "path": "products[id=milkshake-strawberry].category", "equals": "side" },
+          { "path": "products[id=cheeseburguer].category", "equals": "burger" },
+          { "path": "products[id=pack-tenders].category", "equals": "tenders" },
+          { "path": "products[id=combo-tenders-drink].category", "equals": "combo" },
+          { "path": "products[id=combo-spicy-milkshake].category", "equals": "combo" }
+        ]
+      },
+      "capture": { "totalProducts": "products.length" }
+    }
+  ]
+}

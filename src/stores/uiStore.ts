@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { DietaryTag } from "../types/product";
 
 export type AppView =
   | "shop"
@@ -17,6 +18,8 @@ type UiState = {
   view: AppView;
   menuFilter: MenuFilter;
   menuSearch: string;
+  /** Selected dietary restrictions. Not persisted: a reload starts empty (BR-5). */
+  menuDietary: DietaryTag[];
   /** Toast message — empty string means hidden. */
   toastItemName: string;
   /** Stable counter so the toast component can re-trigger its hide-timer on repeated adds. */
@@ -34,6 +37,9 @@ type UiState = {
   setView: (view: AppView) => void;
   setMenuFilter: (filter: MenuFilter) => void;
   setMenuSearch: (query: string) => void;
+  toggleMenuDietary: (tag: DietaryTag) => void;
+  /** Category back to all, search emptied, restrictions cleared. */
+  clearMenuFilters: () => void;
   showToast: (itemName: string) => void;
   hideToast: () => void;
   bumpLocaleVersion: () => void;
@@ -48,6 +54,7 @@ export const useUiStore = create<UiState>((set) => ({
   view: "shop",
   menuFilter: "all",
   menuSearch: "",
+  menuDietary: [],
   toastItemName: "",
   toastVersion: 0,
   localeVersion: 0,
@@ -58,6 +65,13 @@ export const useUiStore = create<UiState>((set) => ({
   setView: (view) => set({ view }),
   setMenuFilter: (menuFilter) => set({ menuFilter }),
   setMenuSearch: (menuSearch) => set({ menuSearch: menuSearch.toLowerCase() }),
+  toggleMenuDietary: (tag) =>
+    set((s) => ({
+      menuDietary: s.menuDietary.includes(tag)
+        ? s.menuDietary.filter((t) => t !== tag)
+        : [...s.menuDietary, tag],
+    })),
+  clearMenuFilters: () => set({ menuFilter: "all", menuSearch: "", menuDietary: [] }),
   showToast: (itemName) =>
     set((s) => ({ toastItemName: itemName, toastVersion: s.toastVersion + 1 })),
   hideToast: () => set({ toastItemName: "" }),
